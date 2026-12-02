@@ -1,0 +1,43 @@
+#!/bin/bash
+# vault-hub-check — read-only hub-contract check of the vault's committed tree.
+#
+#   vault-hub-check <vault>
+#
+# Called by vault-sync after it pushes; safe to run by hand. Never blocks or fails the
+# sync. Catches what the pre-commit hook cannot: commits made with --no-verify, and
+# commits pulled from a machine without the hook. Writes its own state, printed at zsh
+# login (separate from vault-sync's failure counter, which a successful sync clears):
+#   ~/bin/.hub-contract-violations    "<short-sha> <count>"   cleared only by a passing check
+#   ~/bin/.hub-contract-unchecked     "<reason> <stamp>"      cleared by any completed check
+#   ~/bin/.hub-contract-last-checked  last passing commit     start of the roll-check range
+set -u
+VAULT=${1:?usage: vault-hub-check <vault>}
+DIR=${VAULT_HOOKS_DIR:-$HOME/.config/vault-hooks}
+STATE=${VAULT_HUB_STATE_DIR:-$HOME/bin}
+stamp() { date '+%Y-%m-%dT%H:%M:%S%z'; }
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+unchecked() { echo "$1 $(stamp)" > "$STATE/.hub-contract-unchecked"; echo "unchecked: $1"; exit 0; }
+
+[ -f "$VAULT/_meta/hub-contracts.json" ] || exit 0   # no contracted hub: nothing to check
+[ -f "$DIR/hub_contract.py" ] && [ -f "$DIR/PINNED" ] || unchecked "checker-not-installed"
+[ "$(sed -n 's/^sha256=//p' "$DIR/PINNED")" = "$(sha256 "$DIR/hub_contract.py")" ] || unchecked "checker-sha256-mismatch"
+PY=$(sed -n 's/^python=//p' "$DIR/PINNED")
+
+head=$(git -C "$VAULT" rev-parse HEAD) || unchecked "no-HEAD"
+since=$(cat "$STATE/.hub-contract-last-checked" 2>/dev/null)
+git -C "$VAULT" cat-file -e "${since:-x}^{commit}" 2>/dev/null || since=$(git -C "$VAULT" rev-parse HEAD~1 2>/dev/null || echo "$head")
+
+out=$(env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$HOME" "$PY" -I "$DIR/hub_contract.py" "$VAULT" --since "$since" 2>&1)
+rc=$?
+case $rc in
+  0) rm -f "$STATE/.hub-contract-violations" "$STATE/.hub-contract-unchecked"
+     echo "$head" > "$STATE/.hub-contract-last-checked"
+     echo "pass at ${head:0:7}" ;;
+  3) rm -f "$STATE/.hub-contract-unchecked"
+     n=$(printf '%s\n' "$out" | grep -c '^\[violation\]')
+     echo "${head:0:7} $n" > "$STATE/.hub-contract-violations"
+     printf '%s\n' "$out" | grep '^\[violation\]'
+     echo "violations at ${head:0:7}: $n" ;;
+  *) printf '%s\n' "$out"; unchecked "checker-exit-$rc" ;;
+esac
+exit 0
