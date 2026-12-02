@@ -8,6 +8,7 @@ exit codes are the hook's verdict: 0 commit, 3 block on issues, anything else bl
 
 from __future__ import annotations
 
+import os
 import shutil
 import subprocess
 import sys
@@ -169,3 +170,122 @@ def test_symlinked_page_is_skipped_not_failed(tmp_path: Path) -> None:
     result = _run(checker, tmp_path, "link.md")
     assert result.returncode == 0
     assert "skipping symlink link.md" in result.stderr
+
+
+# --- --git-tree: the backstop's view of a commit ----------------------------------------------
+
+_GIT_ENV = {
+    "GIT_AUTHOR_NAME": "t",
+    "GIT_AUTHOR_EMAIL": "t@example.invalid",
+    "GIT_COMMITTER_NAME": "t",
+    "GIT_COMMITTER_EMAIL": "t@example.invalid",
+    "GIT_CONFIG_GLOBAL": os.devnull,
+    "GIT_CONFIG_NOSYSTEM": "1",
+}
+
+
+def _g(repo: Path, *args: str, stdin: bytes | None = None) -> str:
+    return subprocess.run(
+        ["git", "-C", str(repo), *args], input=stdin, capture_output=True, check=True, env={**os.environ, **_GIT_ENV}
+    ).stdout.decode()
+
+
+def _repo(tmp_path: Path, files: dict) -> Path:
+    repo = tmp_path / "r"
+    repo.mkdir()
+    _g(repo, "init", "-q")
+    for name, content in files.items():
+        path = repo / name
+        path.parent.mkdir(parents=True, exist_ok=True)
+        path.write_bytes(content if isinstance(content, bytes) else content.encode())
+    _g(repo, "add", "-A")
+    _g(repo, "commit", "-q", "--no-verify", "-m", "x")
+    return repo
+
+
+def _tree(repo: Path, rev: str = "HEAD") -> subprocess.CompletedProcess[str]:
+    sha = _g(repo, "rev-parse", rev).strip()
+    return subprocess.run(
+        [sys.executable, "-I", str(SOURCE), "--git-tree", sha, "--repo", str(repo)], capture_output=True, text=True
+    )
+
+
+def test_git_tree_reads_the_commit_not_the_working_tree(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"a.md": CLEAN, "b.md": DROPPED})
+    (repo / "b.md").write_text(CLEAN)  # fixed on disk only
+    result = _tree(repo)
+    assert result.returncode == 3 and "b.md: sources:" in result.stdout
+    assert "2 file(s), 1 issue(s)" in result.stderr
+
+
+def test_git_tree_clean_commit_with_a_broken_working_tree_passes(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"a.md": CLEAN})
+    (repo / "a.md").write_text(DROPPED)
+    assert _tree(repo).returncode == 0
+
+
+def test_git_tree_checks_every_page_and_mode_and_skips_links(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"a.md": CLEAN, "z/last.md": DROPPED, "exec.md": DROPPED, "notes.txt": DROPPED})
+    (repo / "exec.md").chmod(0o755)
+    (repo / "link.md").symlink_to("a.md")
+    _g(repo, "add", "-A")
+    blob = _g(repo, "rev-parse", "HEAD").strip()
+    _g(repo, "update-index", "--add", "--cacheinfo", f"160000,{blob},sub.md")  # a submodule gitlink
+    _g(repo, "commit", "-q", "--no-verify", "-m", "modes")
+    result = _tree(repo)
+    assert "z/last.md: sources:" in result.stdout and "exec.md: sources:" in result.stdout
+    assert "notes.txt" not in result.stdout and "link.md" not in result.stdout and "sub.md" not in result.stdout
+    assert "3 file(s), 2 issue(s)" in result.stderr
+
+
+def test_git_tree_shares_the_hook_decode_path(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"crlf.md": DROPPED.replace("\n", "\r\n"), "bad.md": b"---\ntitle: \xff\n---\n"})
+    result = _tree(repo)
+    assert "crlf.md: sources: stray double quote" in result.stdout
+    assert "bad.md: not valid UTF-8" in result.stdout
+
+
+def test_git_tree_escapes_a_newline_in_a_path(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"new\nline.md": DROPPED})
+    out = _tree(repo).stdout.splitlines()
+    assert out == ["new\\nline.md: sources: stray double quote in an unquoted element (dropped opening quote?)"]
+
+
+def test_git_tree_ignores_replace_refs(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"b.md": DROPPED})
+    bad = _g(repo, "rev-parse", "HEAD:b.md").strip()
+    good = _g(repo, "hash-object", "-w", "--stdin", stdin=CLEAN.encode()).strip()
+    _g(repo, "replace", bad, good)
+    assert _tree(repo).returncode == 3
+
+
+def test_git_tree_large_tree_does_not_deadlock(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"seed.md": CLEAN})
+    blob = _g(repo, "rev-parse", "HEAD:seed.md").strip()
+    lines = "".join(f"100644 {blob}\tp/{i:05d}-a-fairly-long-page-name.md\n" for i in range(6000))
+    _g(repo, "update-index", "--index-info", stdin=lines.encode())
+    _g(repo, "commit", "-q", "--no-verify", "-m", "big")
+    started = __import__("time").time()
+    result = _tree(repo)
+    assert result.returncode == 0, result.stderr
+    assert "6001 file(s), 0 issue(s)" in result.stderr
+    assert __import__("time").time() - started < 20
+
+
+@pytest.mark.parametrize("files", [{"notes.txt": "x"}])
+def test_git_tree_with_no_pages_is_not_a_pass(tmp_path: Path, files: dict) -> None:
+    assert _tree(_repo(tmp_path, files)).returncode == 2
+
+
+def test_git_tree_bad_revision_is_not_a_pass(tmp_path: Path) -> None:
+    repo = _repo(tmp_path, {"a.md": CLEAN})
+    result = subprocess.run(
+        [sys.executable, "-I", str(SOURCE), "--git-tree", "0" * 40, "--repo", str(repo)], capture_output=True, text=True
+    )
+    assert result.returncode == 2
+
+
+def test_git_tree_refuses_to_pass_when_the_scanner_flags_nothing(tmp_path: Path, monkeypatch) -> None:
+    repo = _repo(tmp_path, {"a.md": CLEAN})
+    monkeypatch.setattr(frontmatter_check, "check_text", lambda text: [])
+    assert frontmatter_check.git_tree(_g(repo, "rev-parse", "HEAD").strip(), str(repo)) == 2

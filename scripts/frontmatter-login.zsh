@@ -1,0 +1,30 @@
+# frontmatter backstop: zsh login lines (installed into the hooks dir by install-vault-hooks.sh;
+# sourced from ~/.zshrc). Written by vault-frontmatter-check; see that script for the state files.
+# A missing heartbeat is itself a line: a backstop that never completed a check must not be silent.
+#
+# The state files hold page paths written by remote clones, so their text is DATA: it is never
+# prompt-expanded (print -P would run $(...) under prompt_subst) and control characters are
+# replaced before printing. Only the fixed colour codes go through print -P.
+() {
+  local d=${VAULT_FM_STATE_DIR:-$HOME/bin}
+  _fm_say() {  # <colour> <text>: colour by prompt expansion, text printed raw
+    print -nP "%F{$1}"
+    print -rn -- "frontmatter: ${2//[[:cntrl:]]/?}"
+    print -P "%f"
+  }
+  if [[ -s $d/.frontmatter-malformed ]]; then
+    _fm_say red "$(head -1 $d/.frontmatter-malformed) malformed; first: $(sed -n 2p $d/.frontmatter-malformed); all: $d/.frontmatter-malformed"
+  fi
+  if [[ -s $d/.frontmatter-unchecked ]]; then
+    _fm_say yellow "last check could not run ($(<$d/.frontmatter-unchecked))"
+  fi
+  if [[ ! -e $d/.frontmatter-last-checked ]]; then
+    _fm_say yellow "no completed check yet"
+  elif [[ -n $(find $d/.frontmatter-last-checked -mmin +2880 2>/dev/null) ]]; then
+    _fm_say yellow "no completed check since $(cut -d' ' -f1 $d/.frontmatter-last-checked)"
+  fi
+  if [[ -s $d/.frontmatter-install-stale ]]; then
+    _fm_say yellow "installer not re-run after a framework update (pinned/framework: $(<$d/.frontmatter-install-stale)); run scripts/install-vault-hooks.sh"
+  fi
+  unfunction _fm_say
+}

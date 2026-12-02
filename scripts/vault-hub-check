@@ -1,9 +1,11 @@
 #!/bin/bash
-# vault-hub-check — read-only hub-contract check of the vault's committed tree.
+# vault-hub-check — read-only hub-contract check of the vault's WORKING tree (clean after a
+# successful sync), with the roll check against git.
 #
 #   vault-hub-check <vault>
 #
-# Called by vault-sync after it pushes; safe to run by hand. Never blocks or fails the
+# Installed into the hooks dir by install-vault-hooks.sh (sha-pinned as hubcheck_sha256) and called
+# from vault-sync's EXIT trap; safe to run by hand. Never blocks or fails the
 # sync. Catches what the pre-commit hook cannot: commits made with --no-verify, and
 # commits pulled from a machine without the hook. Writes its own state, printed at zsh
 # login (separate from vault-sync's failure counter, which a successful sync clears):

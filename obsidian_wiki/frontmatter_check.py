@@ -15,12 +15,16 @@ regex field reader. Also caught: a frontmatter block that never closes. Symlinke
 skipped (their target is checked when it is staged).
 
 Usage:  frontmatter_check.py [--root DIR] [--] FILE...   (absolute FILE paths ignore --root)
-Exit:   0 clean, 3 issues found (printed), 2 could not run (bad usage, no files, unreadable file).
+        frontmatter_check.py --git-tree SHA --repo DIR      (every .md blob of a commit; backstop)
+Exit:   0 clean, 3 issues found (printed), 2 could not run (bad usage, no files, unreadable file,
+        git failure or timeout, failed self-test). The summary line on stderr is
+        ``frontmatter-check: N file(s), M issue(s)``, N counting pages actually read.
 """
 
 from __future__ import annotations
 
 import re
+import subprocess
 import sys
 from pathlib import Path
 
@@ -157,8 +161,96 @@ def check_text(text: str) -> list[dict[str, str]]:
     return frontmatter_issues(text[4 : close.start() + 1])
 
 
+# A page that must always be flagged; checked before any pass is trusted (the backstop's self-test).
+_KNOWN_BAD = '---\nsources: ["a (2026-11-21)", b c (2026-11-14)", "d"]\n---\n'
+_GIT_TIMEOUT = 50
+
+
+def _escape(name: str) -> str:
+    """One page per output line: a newline in a path must not split it."""
+    return name.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r")
+
+
+def check_bytes(raw: bytes) -> list[dict[str, str]]:
+    """The single decode path shared by the hook and the backstop: strict UTF-8, CRLF to LF."""
+    try:
+        text = raw.decode("utf-8")
+    except UnicodeDecodeError:
+        return [{"key": "", "issue": "not valid UTF-8"}]
+    return check_text(text.replace("\r\n", "\n"))
+
+
+def _report(name: str, raw: bytes) -> int:
+    issues = check_bytes(raw)
+    for issue in issues:
+        key = f"{issue['key']}: " if issue["key"] else ""
+        print(f"{_escape(name)}: {key}{issue['issue']}")
+    return len(issues)
+
+
+def git_tree(rev: str, repo: str) -> int:
+    """Check every .md blob (mode 100644/100755) of commit ``rev`` in ``repo``.
+
+    Reads git objects, never the working tree. ``--no-replace-objects`` so a replace ref cannot
+    substitute content; blobs are requested by oid through one ``communicate()`` (writing every
+    request before reading deadlocks past ~131-152 KB of requests); both calls time out.
+    """
+    if not check_text(_KNOWN_BAD):
+        print("frontmatter-check: self-test failed; the scanner flags nothing", file=sys.stderr)
+        return 2
+    base = ["git", "--no-replace-objects", "-C", repo]
+    try:
+        listed = subprocess.run(
+            base + ["ls-tree", "-r", "-z", "--full-tree", rev], capture_output=True, timeout=_GIT_TIMEOUT
+        )
+        if listed.returncode != 0:
+            print(f"frontmatter-check: git ls-tree failed: {listed.stderr.decode(errors='replace').strip()}", file=sys.stderr)
+            return 2
+        entries = []
+        for record in listed.stdout.split(b"\0"):
+            if not record:
+                continue
+            meta, _, path = record.partition(b"\t")
+            mode, kind, oid = meta.split(b" ")
+            if kind == b"blob" and mode in (b"100644", b"100755") and path.endswith(b".md"):
+                entries.append((path.decode("utf-8", "surrogateescape"), oid))
+        if not entries:
+            print("frontmatter-check: 0 file(s); nothing checked is not a pass", file=sys.stderr)
+            return 2
+        batch = subprocess.run(
+            base + ["cat-file", "--batch"],
+            input=b"".join(oid + b"\n" for _, oid in entries),
+            capture_output=True,
+            timeout=_GIT_TIMEOUT,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        print(f"frontmatter-check: git failed: {exc}", file=sys.stderr)
+        return 2
+    if batch.returncode != 0:
+        print("frontmatter-check: git cat-file failed", file=sys.stderr)
+        return 2
+    data, pos, found = batch.stdout, 0, 0
+    for name, oid in entries:
+        end = data.find(b"\n", pos)
+        header = data[pos:end].split(b" ")
+        if end < 0 or len(header) != 3 or header[0] != oid or header[1] != b"blob":
+            print(f"frontmatter-check: unexpected cat-file output for {_escape(name)}", file=sys.stderr)
+            return 2
+        size = int(header[2])
+        raw = data[end + 1 : end + 1 + size]
+        pos = end + 1 + size + 1
+        found += _report(name, raw)
+    print(f"frontmatter-check: {len(entries)} file(s), {found} issue(s)", file=sys.stderr)
+    return 3 if found else 0
+
+
 def main(argv: list[str]) -> int:
     args = list(argv)
+    if args[:1] == ["--git-tree"]:
+        if len(args) != 4 or args[2] != "--repo":
+            print("usage: frontmatter_check.py --git-tree SHA --repo DIR", file=sys.stderr)
+            return 2
+        return git_tree(args[1], args[3])
     root = Path(".")
     if args[:1] == ["--root"]:
         if len(args) < 2:
@@ -171,29 +263,20 @@ def main(argv: list[str]) -> int:
     if not args:
         print("frontmatter-check: no files given; nothing checked is not a pass", file=sys.stderr)
         return 2
-    found = 0
+    found = read = 0
     for name in args:
         path = root / name
         if path.is_symlink():
-            print(f"frontmatter-check: skipping symlink {name}", file=sys.stderr)
+            print(f"frontmatter-check: skipping symlink {_escape(name)}", file=sys.stderr)
             continue
         try:
             raw = path.read_bytes()
         except OSError as exc:
-            print(f"frontmatter-check: cannot read {name}: {exc}", file=sys.stderr)
+            print(f"frontmatter-check: cannot read {_escape(name)}: {exc}", file=sys.stderr)
             return 2
-        try:
-            text = raw.decode("utf-8")
-        except UnicodeDecodeError:
-            print(f"{name}: not valid UTF-8")
-            found += 1
-            continue
-        text = text.replace("\r\n", "\n")
-        for issue in check_text(text):
-            key = f"{issue['key']}: " if issue["key"] else ""
-            print(f"{name}: {key}{issue['issue']}")
-            found += 1
-    print(f"frontmatter-check: {len(args)} file(s), {found} issue(s)", file=sys.stderr)
+        read += 1
+        found += _report(name, raw)
+    print(f"frontmatter-check: {read} file(s), {found} issue(s)", file=sys.stderr)
     return 3 if found else 0
 
 

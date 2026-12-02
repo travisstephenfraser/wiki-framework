@@ -9,6 +9,10 @@
 # records their sha256 and the framework commit, writes a pre-commit hook, and points the
 # vault's core.hooksPath at it. The hook checks every staged .md page's frontmatter on every
 # commit (skills, hand edits and the vault-sync auto-commit alike), then the hub contract.
+# It also installs the post-sync backstops vault-sync runs from this directory
+# (scripts/vault-frontmatter-check, scripts/vault-hub-check) and the zsh login lines
+# (scripts/frontmatter-login.zsh). Every file is always overwritten, and the scripts and the
+# generated hook are sha-pinned too (fmcheck_sha256, hubcheck_sha256, hook_sha256).
 # The hook never reads the framework working tree; re-run this after reviewing a new
 # checker version.
 #
@@ -23,7 +27,8 @@ PY=${VAULT_HOOKS_PYTHON:-$(command -v python3)}
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
 git -C "$VAULT" rev-parse --git-dir >/dev/null
-for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py; do
+for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py \
+         scripts/vault-frontmatter-check scripts/vault-hub-check scripts/frontmatter-login.zsh; do
   if [ -n "$(git -C "$HERE" status --porcelain -- "$f")" ]; then
     echo "refusing: $f has uncommitted changes; install only reviewed, committed code" >&2
     exit 1
@@ -48,10 +53,13 @@ fi
 mkdir -p "$DEST"
 cp "$HERE/obsidian_wiki/hub_contract.py" "$DEST/hub_contract.py"
 cp "$HERE/obsidian_wiki/frontmatter_check.py" "$DEST/frontmatter_check.py"
+for s in vault-frontmatter-check vault-hub-check; do
+  cp "$HERE/scripts/$s" "$DEST/$s"
+  chmod +x "$DEST/$s"
+done
+cp "$HERE/scripts/frontmatter-login.zsh" "$DEST/frontmatter-login.zsh"
 sha=$(sha256 "$DEST/hub_contract.py")
 fm_sha=$(sha256 "$DEST/frontmatter_check.py")
-printf 'sha256=%s\nfm_sha256=%s\ncommit=%s\npython=%s\ninstalled=%s\n' \
-  "$sha" "$fm_sha" "$(git -C "$HERE" rev-parse HEAD)" "$PY" "$(date '+%Y-%m-%dT%H:%M:%S%z')" > "$DEST/PINNED"
 
 cat > "$DEST/pre-commit" <<'HOOK'
 #!/bin/bash
@@ -123,5 +131,9 @@ case $rc in
 esac
 HOOK
 chmod +x "$DEST/pre-commit"
+# PINNED last: the hook and the scripts it pins exist by now.
+printf 'sha256=%s\nfm_sha256=%s\nfmcheck_sha256=%s\nhubcheck_sha256=%s\nhook_sha256=%s\ncommit=%s\npython=%s\ninstalled=%s\n' \
+  "$sha" "$fm_sha" "$(sha256 "$DEST/vault-frontmatter-check")" "$(sha256 "$DEST/vault-hub-check")" \
+  "$(sha256 "$DEST/pre-commit")" "$(git -C "$HERE" rev-parse HEAD)" "$PY" "$(date '+%Y-%m-%dT%H:%M:%S%z')" > "$DEST/PINNED"
 git -C "$VAULT" config core.hooksPath "$DEST"
 echo "installed: $DEST (hub_contract.py sha256 $sha); $VAULT core.hooksPath -> $DEST"

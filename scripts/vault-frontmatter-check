@@ -1,0 +1,99 @@
+#!/bin/bash
+# vault-frontmatter-check — read-only frontmatter check of the vault's COMMITTED tree.
+#
+#   vault-frontmatter-check <vault>
+#
+# Installed into the hooks dir by install-vault-hooks.sh (sha-pinned in PINNED as fmcheck_sha256;
+# vault-sync verifies that pin before running it) and called from vault-sync's EXIT trap, so it runs
+# after integration on every sync path, including failed ones. It catches what the pre-commit hook
+# cannot: pages from clones without the hook (integrated by fast-forward or rebase), `--no-verify`
+# commits, and amends. It never blocks or fails a sync, and always exits 0.
+#
+# It checks every .md blob of one resolved HEAD sha (frontmatter_check.py --git-tree), after its own
+# guards: checker, hook and python pinned; the hook armed for this vault; a page count taken here,
+# outside the checker, that must equal the checker's; a count floor against the last completed run.
+# State (in $VAULT_FM_STATE_DIR, default ~/bin; every write is temp file + mv):
+#   .frontmatter-malformed      "<sha7> <count>", then every issue   cleared by a passing check ONLY
+#   .frontmatter-unchecked      "<reason> <stamp>"                   cleared by any completed check
+#   .frontmatter-last-checked   "<stamp> <sha> <N>"                  written by every completed check
+#   .frontmatter-notified       hash of the last notified issue set  cleared by a passing check
+#   .frontmatter-install-stale  "<pinned> <framework>" checker shas  when the installer was not re-run
+# A notification fires only when the malformed set changes, with fixed text: page paths come from
+# remote writers and never reach osascript.
+set -u
+VAULT=${1:?usage: vault-frontmatter-check <vault>}
+DIR=${VAULT_HOOKS_DIR:-$HOME/.config/vault-hooks}
+STATE=${VAULT_FM_STATE_DIR:-$HOME/bin}
+QUIET=${VAULT_SYNC_QUIET:-0}
+stamp() { date '+%Y-%m-%dT%H:%M:%S%z'; }
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+sha256_stdin() { if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1; }
+pinned() { sed -n "s/^$1=//p" "$DIR/PINNED" 2>/dev/null; }
+put() { local tmp; tmp=$(mktemp "$STATE/.fm.XXXXXX") && cat > "$tmp" && mv -f "$tmp" "$STATE/$1"; }
+unchecked() { echo "$1 $(stamp)" | put .frontmatter-unchecked; echo "unchecked: $1"; exit 0; }
+notify() {
+  [ "$QUIET" = "1" ] && return 0
+  command -v osascript >/dev/null 2>&1 || return 0
+  osascript -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+    -e 'end run' "$1" "$2" >/dev/null 2>&1 || true
+}
+
+mkdir -p "$STATE" 2>/dev/null
+TMP=$(mktemp -d) || unchecked mktemp-failed
+trap 'rm -rf "$TMP"' EXIT
+
+[ -f "$DIR/PINNED" ] && [ -f "$DIR/frontmatter_check.py" ] || unchecked checker-not-installed
+fm=$(pinned fm_sha256)
+[ -n "$fm" ] && [ "$fm" = "$(sha256 "$DIR/frontmatter_check.py")" ] || unchecked checker-sha256-mismatch
+hk=$(pinned hook_sha256)
+[ -n "$hk" ] && [ -f "$DIR/pre-commit" ] && [ "$hk" = "$(sha256 "$DIR/pre-commit")" ] || unchecked hook-sha256-mismatch
+[ -x "$DIR/pre-commit" ] || unchecked hook-not-executable
+[ "$(git -C "$VAULT" config --get core.hooksPath 2>/dev/null)" = "$DIR" ] || unchecked hook-not-armed
+PY=$(pinned python)
+[ -n "$PY" ] || unchecked python-not-pinned
+
+# Installer not re-run after a framework update: a comparison only, nothing runs from the checkout.
+if [ -n "${OBSIDIAN_WIKI_REPO:-}" ] && [ -d "$OBSIDIAN_WIKI_REPO/.git" ]; then
+  fw=$(git -C "$OBSIDIAN_WIKI_REPO" show HEAD:obsidian_wiki/frontmatter_check.py 2>/dev/null | sha256_stdin)
+  if [ -n "$fw" ] && [ "$fw" != "$fm" ]; then
+    echo "${fm:0:12} ${fw:0:12}" | put .frontmatter-install-stale
+  else
+    rm -f "$STATE/.frontmatter-install-stale"
+  fi
+fi
+
+sha=$(git -C "$VAULT" rev-parse --verify --quiet HEAD) || unchecked no-HEAD
+# The page count, taken here and outside the checker's own filter.
+git -C "$VAULT" --no-replace-objects ls-tree -r -z --full-tree "$sha" > "$TMP/tree" 2>/dev/null || unchecked ls-tree-failed
+expected=$(perl -0ne 'chomp; $n++ if /\A(100644|100755) blob [0-9a-f]+\t.*\.md\z/s; END { print $n + 0 }' "$TMP/tree") \
+  || unchecked count-failed
+
+env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$HOME" "$PY" -I "$DIR/frontmatter_check.py" \
+  --git-tree "$sha" --repo "$VAULT" > "$TMP/out" 2> "$TMP/err"
+rc=$?
+case $rc in 0|3) ;; *) unchecked "checker-exit-$rc" ;; esac
+
+n=$(sed -n 's/^frontmatter-check: \([0-9][0-9]*\) file(s), \([0-9][0-9]*\) issue(s)$/\1/p' "$TMP/err" | tail -1)
+count=$(sed -n 's/^frontmatter-check: \([0-9][0-9]*\) file(s), \([0-9][0-9]*\) issue(s)$/\2/p' "$TMP/err" | tail -1)
+[ -n "$n" ] && [ -n "$count" ] || unchecked no-summary
+[ "$n" -gt 0 ] || unchecked zero-pages
+[ "$n" = "$expected" ] || unchecked "page-count-mismatch-$n-vs-$expected"
+prev=$(cut -d' ' -f3 "$STATE/.frontmatter-last-checked" 2>/dev/null)
+case "$prev" in ''|*[!0-9]*) prev=0 ;; esac
+[ $((n * 2)) -ge "$prev" ] || unchecked "page-count-drop-$n-from-$prev"
+
+echo "$(stamp) $sha $n" | put .frontmatter-last-checked
+rm -f "$STATE/.frontmatter-unchecked"
+if [ "$rc" -eq 0 ]; then
+  rm -f "$STATE/.frontmatter-malformed" "$STATE/.frontmatter-notified"
+  echo "pass at ${sha:0:7} ($n pages)"
+  exit 0
+fi
+{ echo "${sha:0:7} $count"; cat "$TMP/out"; } | put .frontmatter-malformed
+digest=$(sort "$TMP/out" | sha256_stdin)
+if [ "$digest" != "$(cat "$STATE/.frontmatter-notified" 2>/dev/null)" ]; then
+  notify "vault frontmatter" "frontmatter: $count malformed page(s), see ~/bin/.frontmatter-malformed"
+  echo "$digest" | put .frontmatter-notified
+fi
+echo "malformed at ${sha:0:7}: $count"
+exit 0

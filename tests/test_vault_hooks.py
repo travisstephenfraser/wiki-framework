@@ -59,6 +59,8 @@ def installed(tmp_path: Path):
     shutil.copy(REPO / "scripts" / "install-vault-hooks.sh", fw / "scripts")
     for name in ("hub_contract.py", "frontmatter_check.py"):
         shutil.copy(REPO / "obsidian_wiki" / name, fw / "obsidian_wiki")
+    for name in ("vault-frontmatter-check", "vault-hub-check", "frontmatter-login.zsh"):
+        shutil.copy(REPO / "scripts" / name, fw / "scripts")
     _git(fw, "init", "-q")
     _git(fw, "add", "-A")
     _git(fw, "commit", "-q", "-m", "fw")
