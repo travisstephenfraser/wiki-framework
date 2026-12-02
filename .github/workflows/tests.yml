@@ -52,6 +52,15 @@ jobs:
                  "upstream merges. See tests/test_hub_contract*.py."
             exit 1
           fi
+      - name: Frontmatter parse gate (checker, vault pre-commit hook, skill text)
+        run: |
+          if ! python -m pytest tests/test_frontmatter_check.py tests/test_vault_hooks.py tests/test_frontmatter_gate_docs.py -q; then
+            echo "::error::A frontmatter-gate invariant was lost. obsidian_wiki/frontmatter_check.py," \
+                 "the frontmatter half of the vault pre-commit hook (scripts/install-vault-hooks.sh)," \
+                 "the write-skill gate step and the retired numeric provenance block must all survive" \
+                 "upstream merges. See tests/test_frontmatter_*.py and tests/test_vault_hooks.py."
+            exit 1
+          fi
 
   suite:
     runs-on: ubuntu-latest

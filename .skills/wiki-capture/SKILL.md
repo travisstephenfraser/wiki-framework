@@ -42,7 +42,7 @@ Trigger when invoked as `/wiki-capture --quick`, by "quick capture" / "capture t
 
 5. **Infer project context** from repo names, file paths, framework mentions, error messages. Use the most specific name you can reliably infer; else `null`.
 
-6. **Write raw files** — for each cluster, write `$OBSIDIAN_RAW_DIR/<ISO-date>-<slug>.md`. Read `references/RAW-FORMAT.md` for the full frontmatter spec, finding-block body structure, and provenance/confidence calibration. Per-cluster fields that vary: `title`, `tags` (2–4 from taxonomy), `summary` (≤200 chars), `project` (inferred or `null`), `base_confidence` (0.6 discussed → 0.75 fix applied → 0.9 test confirmed), `provenance.extracted`/`provenance.inferred` (sum to 1.0), `lifecycle_changed` (today), `sources` (`"<project> session (<YYYY-MM-DD>)"`).
+6. **Write raw files** — for each cluster, write `$OBSIDIAN_RAW_DIR/<ISO-date>-<slug>.md`. Read `references/RAW-FORMAT.md` for the full frontmatter spec, finding-block body structure, and provenance/confidence calibration. Per-cluster fields that vary: `title`, `tags` (2–4 from taxonomy), `summary` (≤200 chars), `project` (inferred or `null`), `base_confidence` (0.6 discussed → 0.75 fix applied → 0.9 test confirmed), `lifecycle_changed` (today), `sources` (`"<project> session (<YYYY-MM-DD>)"`). No numeric `provenance:` block (retired in this fork, `llm-wiki/SKILL.md` → Provenance Markers). Then run the frontmatter parse gate (`llm-wiki/SKILL.md` → *Frontmatter Parse Gate*) on the files you wrote (absolute paths, or relative to `--root`): most of `_raw/` is gitignored, so no commit hook sees these files.
 
 7. **Confirm** — list staged files and tell the user to run `/wiki-ingest` to promote them:
    ```
@@ -225,6 +225,8 @@ Body structure by type:
 ```
 
 Every note must link to at least 2 existing wiki pages. Search `index.md` before writing. If fewer than 2 related pages exist, create minimal stubs for the most important concepts referenced.
+
+**Frontmatter parse gate (fork-local):** run the check in `llm-wiki/SKILL.md` → *Frontmatter Parse Gate* on every page whose frontmatter this run wrote; fix any exit `3` before going on, and stop on any other non-zero exit.
 
 ## Step 6: Update Tracking Files
 

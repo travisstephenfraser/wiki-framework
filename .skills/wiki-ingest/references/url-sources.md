@@ -145,10 +145,6 @@ created: "<ISO-8601 timestamp>"
 updated: "<ISO-8601 timestamp>"
 summary: "<1-2 sentence description of what this page is about, ≤200 chars>"
 stub: false
-provenance:
-  extracted: 0.X
-  inferred: 0.X
-  ambiguous: 0.X
 base_confidence: <computed — see below>
 lifecycle: draft
 lifecycle_changed: "<ISO date today>"
@@ -170,10 +166,6 @@ summary: "<1-2 sentence description of what this page is about, ≤200 chars>"
 affinity: {}
 promotion_status: misc
 stub: false
-provenance:
-  extracted: 0.X
-  inferred: 0.X
-  ambiguous: 0.X
 base_confidence: <computed — see below>
 lifecycle: draft
 lifecycle_changed: "<ISO date today>"
@@ -283,7 +275,7 @@ Misc mode:
 - [ ] `source_url` in frontmatter matches the ingested URL
 - [ ] At least 2 wikilinks to existing pages
 - [ ] `summary:` field is present and ≤200 chars
-- [ ] Provenance markers applied; `provenance:` frontmatter block present
+- [ ] Provenance markers applied inline; no numeric `provenance:` frontmatter block (retired in this fork)
 - [ ] In project mode: project overview updated with link to new reference
 - [ ] In misc mode: `affinity` and `promotion_status` fields present
 - [ ] `.manifest.json`, `index.md`, and `log.md` updated

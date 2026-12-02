@@ -162,6 +162,8 @@ After creating/updating pages:
 - Add `[[wikilinks]]` from existing pages back to the new ones where relevant
 - Link the project overview to all project-specific pages and relevant global pages
 
+**Frontmatter parse gate (fork-local):** run the check in `llm-wiki/SKILL.md` → *Frontmatter Parse Gate* on every page whose frontmatter this run wrote; fix any exit `3` before going on, and stop on any other non-zero exit.
+
 ## Step 6: Update Tracking
 
 ### Update `.manifest.json`

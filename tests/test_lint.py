@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from obsidian_wiki.lint import _flow_sequence_issues, lint_vault
+from obsidian_wiki.lint import _frontmatter_issues, lint_vault
 from obsidian_wiki.trust import build_trust_ledger, write_trust_ledger
 
 
@@ -410,6 +410,8 @@ _MUST_FLAG = [
     '["a", ["b", "c"]',
     '["a",\n  "b c, "d"]',  # multi-line flow list
     '["a", "b"}',  # mismatched closer
+    '[, "agent:claude-session a (2026-10-08)"]',  # the October shape: empty first element
+    "[a,, b]",
 ]
 
 _MUST_NOT_FLAG = [
@@ -428,6 +430,7 @@ _MUST_NOT_FLAG = [
     '["a",\n  "b"]',
     '["a", {k: v}]',
     "['it''s', 'b']",  # '' is an escaped quote inside a single-quoted element
+    "[a, b,]",  # a trailing comma is legal
     '["a", b # was "c"\n  ]',  # a comment may hold quotes
 ]
 
@@ -533,4 +536,4 @@ def test_flow_list_check_matches_a_real_parser_on_a_real_vault() -> None:
     ],
 )
 def test_flow_list_issue_names_the_right_reason(line: str, reason: str) -> None:
-    assert _flow_sequence_issues(line) == [{"key": "sources", "issue": reason}]
+    assert _frontmatter_issues(line) == [{"key": "sources", "issue": reason}]

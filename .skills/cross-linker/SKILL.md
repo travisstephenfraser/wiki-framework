@@ -204,6 +204,8 @@ Always use wikilink format (`[[path/to/page]]`) for `target` values in the `rela
 
 Only add entries for links added in this cross-linker run — do not touch typed entries that were already present.
 
+**Frontmatter parse gate (fork-local):** run the check in `llm-wiki/SKILL.md` → *Frontmatter Parse Gate* on every page that got a `relationships:` entry; fix any exit `3` before going on, and stop on any other non-zero exit.
+
 ## Step 5: Score Misc Page Affinity
 
 After the main linking pass, update affinity scores for all pages in `misc/` (pages with `promotion_status: misc` in their frontmatter, or located under the `misc/` directory).

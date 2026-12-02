@@ -23,9 +23,6 @@ project: "<project name or null>"
 base_confidence: 0.75
 lifecycle: draft
 lifecycle_changed: <YYYY-MM-DD>
-provenance:
-  extracted: 0.85
-  inferred: 0.15
 sources:
   - "<project> session (<YYYY-MM-DD>)"
 ---
@@ -72,6 +69,8 @@ related edge cases, or follow-up questions.
 
 ## Provenance + Confidence Calibration
 
+Provenance lives in inline markers only. The numeric `provenance:` frontmatter block (`extracted`/`inferred`) was retired in this fork on 2026-09-09 (`llm-wiki/SKILL.md` → Provenance Markers); do not write it. **Trap patch: do not restore it on an upstream merge.**
+
 Apply provenance markers inline per the `llm-wiki` convention:
 
 | Marker | When to use |
@@ -80,16 +79,14 @@ Apply provenance markers inline per the `llm-wiki` convention:
 | `^[inferred]` | Synthesized or generalized beyond what was directly said |
 | `^[ambiguous]` | Uncertain, potentially incomplete, or contradicted elsewhere |
 
-**Schema gate:** the `base_confidence` / `lifecycle` / `lifecycle_changed` fields apply only when `WIKI_SCHEMA_PHASE` ≥ 1 in the resolved config; when `0`, omit them from raw files too. Otherwise, use the table below to set `base_confidence` and the `provenance` split:
+**Schema gate:** the `base_confidence` / `lifecycle` / `lifecycle_changed` fields apply only when `WIKI_SCHEMA_PHASE` ≥ 1 in the resolved config; when `0`, omit them from raw files too. Otherwise, use the table below to set `base_confidence`:
 
-| Evidence strength | `extracted` | `inferred` | `base_confidence` |
-|---|---|---|---|
-| Build error + test pass | 0.90 | 0.10 | 0.80–0.90 |
-| Fix applied, appeared to work | 0.75 | 0.25 | 0.70–0.75 |
-| Discussed, not fully confirmed | 0.60 | 0.40 | 0.60 |
-| Reasoned from a single case | 0.50 | 0.50 | 0.55 |
-
-`extracted + inferred` should sum to 1.0 (or include a small `ambiguous` fraction if applicable).
+| Evidence strength | `base_confidence` |
+|---|---|
+| Build error + test pass | 0.80–0.90 |
+| Fix applied, appeared to work | 0.70–0.75 |
+| Discussed, not fully confirmed | 0.60 |
+| Reasoned from a single case | 0.55 |
 
 ---
 

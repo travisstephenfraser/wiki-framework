@@ -1,12 +1,14 @@
 #!/bin/bash
-# install-vault-hooks.sh — install the hub-contract pre-commit hook for a wiki vault repo.
+# install-vault-hooks.sh — install the vault pre-commit hook (frontmatter parse gate + hub contract).
 #
 #   scripts/install-vault-hooks.sh <vault-repo>
 #
-# Copies obsidian_wiki/hub_contract.py from THIS checkout into a local, untracked hooks
-# directory (default ~/.config/vault-hooks; never inside the synced vault, so a push from
-# another machine can never change code that runs here), records its sha256 and the
-# framework commit, writes a pre-commit hook, and points the vault's core.hooksPath at it.
+# Copies obsidian_wiki/hub_contract.py and obsidian_wiki/frontmatter_check.py from THIS
+# checkout into a local, untracked hooks directory (default ~/.config/vault-hooks; never inside
+# the synced vault, so a push from another machine can never change code that runs here),
+# records their sha256 and the framework commit, writes a pre-commit hook, and points the
+# vault's core.hooksPath at it. The hook checks every staged .md page's frontmatter on every
+# commit (skills, hand edits and the vault-sync auto-commit alike), then the hub contract.
 # The hook never reads the framework working tree; re-run this after reviewing a new
 # checker version.
 #
@@ -21,10 +23,12 @@ PY=${VAULT_HOOKS_PYTHON:-$(command -v python3)}
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
 git -C "$VAULT" rev-parse --git-dir >/dev/null
-if [ -n "$(git -C "$HERE" status --porcelain -- obsidian_wiki/hub_contract.py)" ]; then
-  echo "refusing: hub_contract.py has uncommitted changes; install only reviewed, committed code" >&2
-  exit 1
-fi
+for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py; do
+  if [ -n "$(git -C "$HERE" status --porcelain -- "$f")" ]; then
+    echo "refusing: $f has uncommitted changes; install only reviewed, committed code" >&2
+    exit 1
+  fi
+done
 "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' \
   || { echo "refusing: $PY is older than Python 3.9" >&2; exit 1; }
 
@@ -43,18 +47,49 @@ fi
 
 mkdir -p "$DEST"
 cp "$HERE/obsidian_wiki/hub_contract.py" "$DEST/hub_contract.py"
+cp "$HERE/obsidian_wiki/frontmatter_check.py" "$DEST/frontmatter_check.py"
 sha=$(sha256 "$DEST/hub_contract.py")
-printf 'sha256=%s\ncommit=%s\npython=%s\ninstalled=%s\n' \
-  "$sha" "$(git -C "$HERE" rev-parse HEAD)" "$PY" "$(date '+%Y-%m-%dT%H:%M:%S%z')" > "$DEST/PINNED"
+fm_sha=$(sha256 "$DEST/frontmatter_check.py")
+printf 'sha256=%s\nfm_sha256=%s\ncommit=%s\npython=%s\ninstalled=%s\n' \
+  "$sha" "$fm_sha" "$(git -C "$HERE" rev-parse HEAD)" "$PY" "$(date '+%Y-%m-%dT%H:%M:%S%z')" > "$DEST/PINNED"
 
 cat > "$DEST/pre-commit" <<'HOOK'
 #!/bin/bash
-# Vault pre-commit: enforce hub contracts on the STAGED tree (installed by install-vault-hooks.sh).
-# Guards mistakes, not an adversary: `git commit --no-verify` skips it.
+# Vault pre-commit (installed by install-vault-hooks.sh), on what will be committed:
+#   1. every staged .md page's frontmatter must scan clean (frontmatter_check.py);
+#   2. hub contracts on the staged tree (hub_contract.py).
+# Fails closed: anything it cannot evaluate blocks. Guards mistakes, not an adversary:
+# `git commit --no-verify` skips it.
 set -u
 DIR=$(cd "$(dirname "$0")" && pwd)
 PY=$(sed -n 's/^python=//p' "$DIR/PINNED")
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+block() { echo "Commit blocked: $1 Bypass deliberately with --no-verify."; exit 1; }
+TMP=$(mktemp -d) || block "mktemp failed."
+trap 'rm -rf "$TMP"' EXIT
+
+# 1. Frontmatter parse gate: every staged page except deletions (a type change included). No
+# pathspec: GIT_GLOB_PATHSPECS / --literal-pathspecs would change what '*.md' matches.
+git diff --cached --name-only -z --diff-filter=d > "$TMP/staged" \
+  || block "could not list staged pages for the frontmatter check."
+FILES=()
+while IFS= read -r -d '' f; do case "$f" in *.md) FILES+=("$f") ;; esac; done < "$TMP/staged"
+if [ ${#FILES[@]} -gt 0 ]; then
+  [ -n "$(sed -n 's/^fm_sha256=//p' "$DIR/PINNED")" ] && [ -f "$DIR/frontmatter_check.py" ] \
+    && [ "$(sed -n 's/^fm_sha256=//p' "$DIR/PINNED")" = "$(sha256 "$DIR/frontmatter_check.py")" ] \
+    || block "frontmatter_check.py is missing or does not match its pinned sha256; re-run install-vault-hooks.sh after review."
+  mkdir "$TMP/fm" && git checkout-index --prefix="$TMP/fm/" -- "${FILES[@]}" \
+    || block "could not export staged pages for the frontmatter check."
+  env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$HOME" "$PY" -I "$DIR/frontmatter_check.py" --root "$TMP/fm" -- "${FILES[@]}"
+  rc=$?
+  case $rc in
+    0) ;;
+    3) echo; block "malformed frontmatter (above). Fix the page (often a dropped quote in a one-line list)." ;;
+    *) block "the frontmatter check could not run (exit $rc)." ;;
+  esac
+fi
+
+# 2. Hub contract.
 
 # Inert unless the staged tree registers a contracted hub. A git failure is not "absent".
 staged=$(git ls-files -s -- _meta/hub-contracts.json) \
@@ -72,16 +107,14 @@ if [ "$(sed -n 's/^sha256=//p' "$DIR/PINNED")" != "$(sha256 "$DIR/hub_contract.p
   echo "Commit blocked: hub_contract.py does not match its pinned sha256; re-run install-vault-hooks.sh after review. Bypass deliberately with --no-verify."
   exit 1
 fi
-TMP=$(mktemp -d) || { echo "Commit blocked: mktemp failed. Bypass deliberately with --no-verify."; exit 1; }
-trap 'rm -rf "$TMP"' EXIT
 # checkout-index honours GIT_INDEX_FILE, so partial and `-a` commits check what will be committed.
-git checkout-index -a --prefix="$TMP/" \
+mkdir "$TMP/tree" && git checkout-index -a --prefix="$TMP/tree/" \
   || { echo "Commit blocked: could not export the index for the hub-contract check. Bypass deliberately with --no-verify."; exit 1; }
 REPO=$(git rev-parse --show-toplevel)
 # Roll check against the last commit; a repository with no commits yet has nothing to roll from.
 SINCE=(); git rev-parse --verify --quiet HEAD >/dev/null && SINCE=(--since HEAD --repo "$REPO")
 # env -i: no inherited credentials (e.g. a deploy key's GIT_SSH_COMMAND) reach the checker.
-env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$HOME" "$PY" -I "$DIR/hub_contract.py" "$TMP" ${SINCE[@]+"${SINCE[@]}"}
+env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$HOME" "$PY" -I "$DIR/hub_contract.py" "$TMP/tree" ${SINCE[@]+"${SINCE[@]}"}
 rc=$?
 case $rc in
   0) exit 0 ;;

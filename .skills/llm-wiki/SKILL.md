@@ -356,6 +356,22 @@ Example:
 
 **Claim unit, decided 2026-09-09.** When a fraction of claims is needed (wiki-lint Check 7), a claim unit is a *block*: a list item, a prose paragraph, a table row, or a blockquote paragraph, classified by the most uncertain marker it contains. Upstream says *sentences/bullets*; Check 7 records why blocks won (bounded by construction; 95.9 % of markers end a block).
 
+## Frontmatter Parse Gate (fork-local)
+
+**Every skill that writes or edits a page's frontmatter runs this before updating tracking files:**
+
+```bash
+python3 -I "$OBSIDIAN_WIKI_REPO/obsidian_wiki/frontmatter_check.py" --root "$OBSIDIAN_VAULT_PATH" -- <page paths>
+```
+
+Pass every page you created or whose frontmatter you touched: relative paths resolve against `--root`, absolute paths are used as given. `OBSIDIAN_WIKI_REPO` comes from the resolved config; if it is unset, use the repo that contains this skill. Exit `0` is clean; `3` prints each `page: key: issue` (fix the page and re-run); anything else means the check could not run, so stop and report rather than proceed. A checker that did not run is not a pass.
+
+**Why it exists.** On 2026-11-21 a sync that prepended an entry to a one-line `sources: [...]` list dropped the next entry's opening quote on two pages. Psych rejects such a page; PyYAML and js-yaml load a stray `"` into the data. The same prepend left an empty first element (`[, "..."]`) on the Rubrica hub for a week in October, and 20 older page versions had a bare `: ` inside an unquoted value, which every parser rejects. The check covers all three shapes. The regex field reader in `obsidian_wiki lint` saw nothing, and two later syncs rewrote the same line without noticing, for ten days. Prepending to a flow list is the risky edit: re-read the whole line after writing it.
+
+**Two layers, on purpose.** The vault's pre-commit hook (`scripts/install-vault-hooks.sh`) runs the same file on every staged `.md` page, whoever wrote it (a skill, a hand edit, the vault-sync auto-commit), and blocks the commit. Most `_raw/` files are gitignored and never pass through a commit (only `_raw/inbox-*` remote captures are tracked), so for quick captures this step is the only check. `obsidian_wiki lint` reports the same scanner's findings as `malformed_frontmatter`.
+
+**Trap patch: do not drop this section, the hook's frontmatter half, or `frontmatter_check.py` on an upstream merge** (pinned by the fork-guard job: `tests/test_frontmatter_check.py`, `tests/test_vault_hooks.py`, `tests/test_frontmatter_gate_docs.py`).
+
 ## Typed Relationships
 
 Plain `[[wikilinks]]` in page bodies carry no semantic weight — they indicate "related to" but not *how*. The optional `relationships:` frontmatter block adds typed, directional edges to the knowledge graph.

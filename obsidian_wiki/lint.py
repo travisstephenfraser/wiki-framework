@@ -7,6 +7,7 @@ from collections import defaultdict
 from pathlib import Path
 from typing import Any
 
+from obsidian_wiki.frontmatter_check import frontmatter_issues as _frontmatter_issues
 from obsidian_wiki.trust import TRUST_LEDGER_RELATIVE_PATH, check_trust_ledger
 
 SKIP_DIRS = frozenset(
@@ -110,98 +111,6 @@ def _parse_frontmatter_values(frontmatter: str) -> dict[str, str]:
         values[key] = value.strip("'\"")
         i += 1
     return values
-
-
-_FLOW_START_RE = re.compile(r"^([A-Za-z_][\w-]*):[ \t]*\[")
-_FLOW_WS = " \t\n"
-
-
-def _flow_list_issue(text: str, start: int) -> str | None:
-    """Scan a flow sequence from just after its opening ``[``; return why it is malformed, or None.
-
-    Dependency-free stand-in for a YAML parse, scoped to what a sync that prepends to
-    ``sources: [...]`` breaks: a dropped quote. Every YAML parser tried (Psych, PyYAML,
-    js-yaml, yaml) either rejects these shapes or loads a stray quote into the data. Quoted
-    elements must close and be followed by ``,`` or a closing bracket; plain elements may not
-    contain a double quote; brackets must balance before the frontmatter ends; only a comment
-    may follow the list. Nested ``[...]``/``{...}`` are scanned, never skipped. A colon in a
-    plain element is allowed (YAML 1.2 parsers and PyYAML accept ``[a:b]``).
-    """
-    closers = {"[": "]", "{": "}"}
-    stack = ["]"]
-    i, n = start, len(text)
-    expect_element = True
-    while i < n:
-        ch = text[i]
-        if ch in _FLOW_WS:
-            i += 1
-            continue
-        if ch == "#" and text[i - 1] in _FLOW_WS:
-            nl = text.find("\n", i)
-            i = n if nl == -1 else nl
-            continue
-        if ch in "]}":
-            if ch != stack[-1]:
-                return "mismatched closing bracket"
-            stack.pop()
-            i += 1
-            if not stack:
-                rest = text[i : (text.find("\n", i) if "\n" in text[i:] else n)]
-                if rest.strip() and not rest.lstrip(" \t").startswith("#"):
-                    return "text after the closing bracket"
-                return None
-            expect_element = False
-            continue
-        if ch == ",":
-            expect_element = True
-            i += 1
-            continue
-        if not expect_element:
-            return "text after an element (missing comma or dropped quote?)"
-        if ch in closers:
-            stack.append(closers[ch])
-            i += 1
-            continue
-        if ch in "\"'":
-            i += 1
-            while i < n:
-                if ch == '"' and text[i] == "\\":
-                    i += 2
-                    continue
-                if text[i] == ch:
-                    if ch == "'" and i + 1 < n and text[i + 1] == "'":
-                        i += 2
-                        continue
-                    break
-                i += 1
-            if i >= n:
-                return "unterminated quoted element"
-            i += 1
-            expect_element = False
-            continue
-        j = i
-        while j < n and text[j] not in ",]}\n" and not (
-            text[j] == "#" and text[j - 1] in _FLOW_WS
-        ):
-            j += 1
-        if '"' in text[i:j]:
-            return "stray double quote in an unquoted element (dropped opening quote?)"
-        i = j
-        expect_element = False
-    return "unbalanced brackets"
-
-
-def _flow_sequence_issues(frontmatter: str) -> list[dict[str, str]]:
-    issues = []
-    offset = 0
-    for line in frontmatter.splitlines(keepends=True):
-        match = _FLOW_START_RE.match(line)
-        if match:
-            reason = _flow_list_issue(frontmatter, offset + match.end())
-            if reason:
-                issues.append({"key": match.group(1), "issue": reason})
-        offset += len(line)
-    return issues
 
 
 def _relationship_scalar(raw: str) -> str:
@@ -325,7 +234,7 @@ def _parse_page(path: Path, vault: Path) -> dict[str, Any]:
         "fields": fields,
         "links": links,
         "relationships": _parse_relationships(frontmatter),
-        "flow_issues": _flow_sequence_issues(frontmatter),
+        "flow_issues": _frontmatter_issues(frontmatter),
     }
 
 
