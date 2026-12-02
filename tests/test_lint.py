@@ -10,7 +10,7 @@ from pathlib import Path
 
 import pytest
 
-from obsidian_wiki.lint import lint_vault
+from obsidian_wiki.lint import _flow_sequence_issues, lint_vault
 from obsidian_wiki.trust import build_trust_ledger, write_trust_ledger
 
 
@@ -386,3 +386,151 @@ def test_frontmatter_relationship_targets_still_resolve(tmp_path: Path) -> None:
 
     targets = [b["target"] for b in report["findings"]["broken_links"]]
     assert "phantom" in targets, "frontmatter relationship target must still be checked"
+
+
+
+# A sync that prepends to a one-line `sources: [...]` list once dropped the opening quote of the
+# entry after the new one (21a50c8, 2026-11-21). Parsers either reject the page (Psych) or load a
+# stray quote into the data (PyYAML, js-yaml); the regex field reader saw nothing for ten days.
+_DROPPED_QUOTE = (
+    '["agent:claude-session new entry (2026-11-21)", agent:claude-session Step 2 A/B, '
+    'harness reviews (2026-11-14/15)", "agent:claude-session older (2026-11-14)"]'
+)
+
+_MUST_FLAG = [
+    _DROPPED_QUOTE,
+    '["a (2026-11-14)", b c (x)", "d"]',  # parses in YAML 1.2, stray quote lands in the data
+    '["a" x, "b"]',
+    '["a", "b',  # unterminated to the end of the frontmatter
+    "['it''s', 'b' , \"c]",  # unterminated last element after a '' escape
+    '["a", [[page]] notes", "c"]',  # dropped quote on a wikilink entry (review C2)
+    '["a", b [x]", "c"]',
+    '["a", b"] # note',  # trailing comment must not hide the stray quote (review C5)
+    '["a", "b"',  # unbalanced
+    '["a", ["b", "c"]',
+    '["a",\n  "b c, "d"]',  # multi-line flow list
+    '["a", "b"}',  # mismatched closer
+]
+
+_MUST_NOT_FLAG = [
+    '["agent:claude-session a: b, c (2026-11-14)", "x"]',
+    "['single quoted', \"double\", plain words]",
+    '["escaped \\" quote", "b"]',
+    "[the Windows laptop, Travis's laptop]",
+    '["[[wikilink]]", "b"]',
+    "[[reversible-backend-migration]]",
+    "[[[a]], [[b]]]",
+    "[]",
+    "[https://example.com/a, b]",  # colon in a plain element: YAML 1.2 and PyYAML accept it
+    "[a:b, 12:30]",
+    '["a"] # see [x]',
+    '[\t"a",\t"b"\t]',
+    '["a",\n  "b"]',
+    '["a", {k: v}]',
+    "['it''s', 'b']",  # '' is an escaped quote inside a single-quoted element
+    '["a", b # was "c"\n  ]',  # a comment may hold quotes
+]
+
+
+@pytest.mark.parametrize("sources", _MUST_FLAG)
+def test_malformed_flow_list_in_frontmatter_fails(tmp_path: Path, sources: str) -> None:
+    vault = tmp_path / "vault"
+    _page(vault, "concepts/alpha.md", sources=sources)
+
+    report = lint_vault(vault, require_trust_ledger=False)
+
+    assert report["status"] == "fail"
+    issues = report["findings"]["malformed_frontmatter"]
+    assert [(item["page"], item["key"]) for item in issues] == [("concepts/alpha.md", "sources")]
+
+
+@pytest.mark.parametrize("sources", _MUST_NOT_FLAG)
+def test_well_formed_flow_list_is_not_flagged(tmp_path: Path, sources: str) -> None:
+    vault = tmp_path / "vault"
+    _page(vault, "concepts/alpha.md", sources=sources)
+
+    report = lint_vault(vault, require_trust_ledger=False)
+
+    assert report["findings"]["malformed_frontmatter"] == []
+
+
+def _yaml_oracle_flags(yaml_module, frontmatter: str) -> bool:
+    """A real parser's verdict: rejects the frontmatter, or a list item absorbed a closing quote.
+
+    A dropped opening quote leaves the element's closing quote inside a plain scalar, so the
+    loaded string ends with it; a quote escaped inside a quoted string is legitimate data.
+    """
+    try:
+        data = yaml_module.safe_load(frontmatter)
+    except yaml_module.YAMLError:
+        return True
+
+    def has_quote(value) -> bool:
+        if isinstance(value, str):
+            return value.endswith('"')
+        if isinstance(value, list):
+            return any(has_quote(item) for item in value)
+        if isinstance(value, dict):
+            return any(has_quote(item) for item in value.values())
+        return False
+
+    return any(isinstance(v, list) and has_quote(v) for v in (data or {}).values())
+
+
+# PyYAML rejects tabs inside a flow collection; YAML 1.2 allows them as separation space, and
+# Psych, js-yaml and yaml accept them. The check follows the spec, so this case is not compared.
+_PYYAML_DISAGREES = {'[\t"a",\t"b"\t]'}
+
+
+@pytest.mark.parametrize("sources", _MUST_FLAG + _MUST_NOT_FLAG)
+def test_flow_list_verdict_agrees_with_a_real_yaml_parser(tmp_path: Path, sources: str) -> None:
+    yaml = pytest.importorskip("yaml")
+    if sources in _PYYAML_DISAGREES:
+        pytest.skip("PyYAML departs from YAML 1.2 on this input")
+    vault = tmp_path / "vault"
+    path = _page(vault, "concepts/alpha.md", sources=sources)
+    frontmatter = path.read_text(encoding="utf-8").split("---\n")[1]
+
+    report = lint_vault(vault, require_trust_ledger=False)
+
+    assert bool(report["findings"]["malformed_frontmatter"]) == _yaml_oracle_flags(yaml, frontmatter)
+
+
+def test_flow_list_check_matches_a_real_parser_on_a_real_vault() -> None:
+    """Calibration on real data (opt-in): set OBSIDIAN_WIKI_CALIBRATION_VAULT to a vault path."""
+    yaml = pytest.importorskip("yaml")
+    root = os.environ.get("OBSIDIAN_WIKI_CALIBRATION_VAULT")
+    if not root:
+        pytest.skip("OBSIDIAN_WIKI_CALIBRATION_VAULT not set")
+    vault = Path(root)
+    report = lint_vault(vault, require_trust_ledger=False)
+    flagged = {item["page"] for item in report["findings"]["malformed_frontmatter"]}
+    oracle = set()
+    checked = 0
+    for path in vault.rglob("*.md"):
+        relative = path.relative_to(vault)
+        if any(part in {".git", ".obsidian", "_archives", "_meta", "_raw"} for part in relative.parts):
+            continue
+        text = path.read_text(encoding="utf-8", errors="replace")
+        if not text.startswith("---\n") or "\n---" not in text[4:]:
+            continue
+        checked += 1
+        if _yaml_oracle_flags(yaml, text[4 : text.index("\n---", 4)]):
+            oracle.add(relative.as_posix())
+    assert checked > 0
+    assert flagged == oracle
+
+
+@pytest.mark.parametrize(
+    ("line", "reason"),
+    [
+        ('sources: ["a", "b"', "unbalanced brackets"),
+        ('sources: ["a", "b', "unterminated quoted element"),
+        ('sources: ["a"} ', "mismatched closing bracket"),
+        ('sources: ["a"] x', "text after the closing bracket"),
+        ('sources: ["a" x]', "text after an element (missing comma or dropped quote?)"),
+        ('sources: ["a", b"]', "stray double quote in an unquoted element (dropped opening quote?)"),
+    ],
+)
+def test_flow_list_issue_names_the_right_reason(line: str, reason: str) -> None:
+    assert _flow_sequence_issues(line) == [{"key": "sources", "issue": reason}]
