@@ -56,7 +56,7 @@ Find `[[wikilinks]]` that point to pages that don't exist.
 
 **Why this recipe is this specific:** the earlier three-line version ("extract the link targets, check a `.md` exists") is not merely noisy — Consolidate Action 1 consumes this check's output and used to rewrite what it found. Measured on a 247-page vault, the naive recipe flags **597** links as broken where **2** are genuine: 530 plain aliases, 114 heading anchors, 8 table-escaped pipes. Upstream fixed the same defect in PR #206 for exactly this reason.
 
-**Cross-check (optional):** `python3 -m obsidian_wiki lint <vault> --json` implements this recipe in code (`_WIKILINK_RE`, `_normalise_node_id`, `_strip_code`) and is the faster path on a large vault. **One divergence to know:** `lint.py` skips `_meta/`, so a link whose target lives there (e.g. `[[machine-parity]]` → `_meta/machine-parity.md`) is reported broken by the CLI but is not broken. The prose recipe above globs every page and is correct on those. Reconcile in favour of the prose.
+**Cross-check (optional):** `python3 -m obsidian_wiki lint <vault> --json` implements this recipe in code (`_WIKILINK_RE`, `_normalise_node_id`, `_strip_code`) and is the faster path on a large vault. **Scope, as of 2026-12-01 (fork-local):** `lint.py` scans only content pages (it skips `_meta/`, `_archives/`, `_raw/` and the other `SKIP_DIRS`, and the vault-root `CLAUDE.md`/`AGENTS.md`/`GEMINI.md`), but it resolves link and `relationships:` targets against every `.md` in the vault, as Obsidian does, so `[[machine-parity]]` → `_meta/machine-parity.md` and the `_archives/hot-*` targets are not reported broken. Before that fix the CLI reported 9 false broken links on this vault and its status could never leave `fail`. If the CLI and the prose recipe ever disagree, reconcile by reading the target on disk.
 
 **How to fix:**
 - If the target was renamed, update the link
@@ -71,6 +71,8 @@ Every page should have: title, category, tags, sources, created, updated.
 **How to check:**
 - Grep frontmatter blocks (scope to `^---` at file heads) instead of reading every page in full
 - Flag pages missing required fields
+- **Empty `sources:` (soft warning, fork-local 2026-12-01).** A present-but-empty `sources:` (`[]`, `""`, `null`, or a bare key with no list items) passes the required-field check while recording nothing. Report it as a warning, not an error; the CLI lists these as `empty_sources`. Never auto-fill a source: a guessed source is worse than an empty one. Backfill on the page's next `/wiki-update` or ingest. (38 pages on 2026-12-01.)
+- Frontmatter that does not parse is a separate, stronger finding: see `llm-wiki/SKILL.md` → *Frontmatter Parse Gate* (the CLI's `malformed_frontmatter`).
 
 **How to fix:**
 - Add missing fields with reasonable defaults

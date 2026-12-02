@@ -27,6 +27,8 @@ TRUST_SKIP_DIRS = frozenset(
     "_raw _archived _staging _archives _bootstrap _meta _generated-skills .obsidian .git".split()
 )
 TRUST_RESERVED_STEMS = frozenset({"index", "log", "hot", "_insights"})
+# Fork-local: agent instruction files at the vault root are not wiki pages (2026-12-01).
+TRUST_ROOT_AGENT_FILES = frozenset({"CLAUDE.md", "AGENTS.md", "GEMINI.md"})
 ALLOWED_LIFECYCLES = frozenset(
     {"draft", "reviewed", "verified", "disputed", "archived"}
 )
@@ -199,6 +201,8 @@ def iter_trust_pages(vault: Path) -> list[Path]:
         if any(part in TRUST_SKIP_DIRS for part in rel.parts):
             continue
         if path.stem in TRUST_RESERVED_STEMS:
+            continue
+        if rel.as_posix() in TRUST_ROOT_AGENT_FILES:
             continue
         pages.append(path)
     return sorted(pages, key=lambda item: item.relative_to(vault).as_posix())

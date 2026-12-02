@@ -24,6 +24,13 @@ REQUIRED_FRONTMATTER = (
     "lifecycle",
 )
 RESERVED_PAGE_STEMS = frozenset({"index", "log", "hot", "_insights"})
+# Fork-local (2026-12-01). Agent instruction files at the vault root are not wiki pages; a
+# CLAUDE.md elsewhere still is. And a link may point into a skipped directory (_archives/,
+# _meta/): Obsidian resolves it, so it is not broken, though the target is never scanned.
+ROOT_AGENT_FILES = frozenset({"CLAUDE.md", "AGENTS.md", "GEMINI.md"})
+_TARGET_ONLY_SKIP = frozenset({".obsidian", ".git"})
+_EMPTY_SOURCES_VALUES = frozenset({"", "[]", '""', "''", "null", "~"})
+_SOURCES_LINE_RE = re.compile(r"^sources:[ \t]*(.*?)[ \t]*$", re.M)
 # `log.md` is an append-only activity log whose entries carry free-text `note="..."`
 # fields quoting vault content verbatim -- wikilink syntax included. A quoted
 # `[[target]]` is a citation, not a link anyone navigates, so a dangling one is not
@@ -81,7 +88,37 @@ def _iter_pages(vault: Path) -> list[Path]:
         path
         for path in vault.rglob("*.md")
         if not any(part in SKIP_DIRS for part in path.relative_to(vault).parts)
+        and path.relative_to(vault).as_posix() not in ROOT_AGENT_FILES
     ]
+
+
+def _target_only_ids(vault: Path) -> tuple[set[str], set[str]]:
+    """Slugs and node ids of .md files in skipped directories: valid link targets, not pages."""
+    slugs: set[str] = set()
+    nodes: set[str] = set()
+    for path in vault.rglob("*.md"):
+        parts = path.relative_to(vault).parts
+        if any(part in _TARGET_ONLY_SKIP for part in parts):
+            continue
+        if any(part in SKIP_DIRS for part in parts):
+            slugs.add(_slug(path.stem))
+            nodes.add(_normalise_node_id(path.relative_to(vault).with_suffix("").as_posix()))
+    return slugs, nodes
+
+
+def _sources_empty(frontmatter: str) -> bool:
+    """True when a `sources:` key is present but lists nothing."""
+    match = _SOURCES_LINE_RE.search(frontmatter)
+    if not match:
+        return False
+    value = match.group(1)
+    if value == "":
+        for line in frontmatter[match.end() :].splitlines()[1:]:
+            if not line.strip():
+                continue
+            return not re.match(r"^\s+-\s*\S", line)
+        return True
+    return value in _EMPTY_SOURCES_VALUES or re.fullmatch(r"\[\s*\]", value) is not None
 
 
 def _parse_frontmatter_values(frontmatter: str) -> dict[str, str]:
@@ -235,6 +272,7 @@ def _parse_page(path: Path, vault: Path) -> dict[str, Any]:
         "links": links,
         "relationships": _parse_relationships(frontmatter),
         "flow_issues": _frontmatter_issues(frontmatter),
+        "empty_sources": "sources" in fields and _sources_empty(frontmatter),
     }
 
 
@@ -247,6 +285,7 @@ def lint_vault(vault: Path, *, require_trust_ledger: bool = True) -> dict[str, A
         node_index[page["node_id"]].append(page)
     by_slug = {slug: matches[0] for slug, matches in slug_index.items()}
     incoming: dict[str, int] = defaultdict(int)
+    target_only_slugs, target_only_nodes = _target_only_ids(vault)
 
     broken_links: list[dict[str, str]] = []
     for page in pages:
@@ -254,6 +293,8 @@ def lint_vault(vault: Path, *, require_trust_ledger: bool = True) -> dict[str, A
             if target == page["slug"]:
                 continue
             if target not in by_slug:
+                if target in target_only_slugs:
+                    continue
                 if page["slug"] not in BROKEN_LINK_EXEMPT_STEMS:
                     broken_links.append({"page": page["path"], "target": target})
                 continue
@@ -268,6 +309,12 @@ def lint_vault(vault: Path, *, require_trust_ledger: bool = True) -> dict[str, A
         ]
         if missing:
             missing_frontmatter.append({"page": page["path"], "missing": missing})
+
+    empty_sources = sorted(
+        page["path"]
+        for page in pages
+        if page["empty_sources"] and page["slug"] not in RESERVED_PAGE_STEMS
+    )
 
     malformed_frontmatter = [
         {"page": page["path"], **issue}
@@ -345,6 +392,10 @@ def lint_vault(vault: Path, *, require_trust_ledger: bool = True) -> dict[str, A
                 )
                 continue
             resolved = matches[0] if matches else None
+            if resolved is None and (
+                target in target_only_nodes if "/" in target else target in target_only_slugs
+            ):
+                continue
             if resolved is None:
                 typed_relationship_issues.append(
                     {
@@ -375,6 +426,7 @@ def lint_vault(vault: Path, *, require_trust_ledger: bool = True) -> dict[str, A
         "broken_links": broken_links,
         "missing_frontmatter": missing_frontmatter,
         "malformed_frontmatter": malformed_frontmatter,
+        "empty_sources": empty_sources,
         "duplicate_titles": duplicate_titles,
         "missing_summaries": sorted(missing_summaries),
         "orphan_pages": sorted(orphan_pages),
@@ -401,6 +453,7 @@ def lint_vault(vault: Path, *, require_trust_ledger: bool = True) -> dict[str, A
         for name in (
             "duplicate_titles",
             "missing_summaries",
+            "empty_sources",
             "orphan_pages",
             "typed_relationship_issues",
             "confidence_review_stale",
