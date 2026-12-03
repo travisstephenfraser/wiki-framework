@@ -1,306 +1,220 @@
-"""Frontmatter parse gate: a dependency-free check that a page's YAML frontmatter is not broken.
+"""Frontmatter parse gate: does a page's YAML frontmatter actually parse, as Obsidian would read it?
 
-Fork-local. Standalone ON PURPOSE: stdlib only and no package imports, because the vault
-pre-commit hook copies this single file next to ``hub_contract.py``, pins its sha256, and runs
-it with ``python3 -I`` on the staged pages (``scripts/install-vault-hooks.sh``). ``lint.py``
-imports the same scanner, so ``malformed_frontmatter`` in the lint report and the commit gate
-flag the same shapes (lint reports an unterminated block as ``missing_frontmatter``).
+Fork-local. Standalone ON PURPOSE: stdlib plus a vendored, sha-pinned PyYAML (pure Python, in
+``_vendor/yaml`` next to this file) and no package imports, because the vault pre-commit hook copies
+this file and ``_vendor/`` into a hooks directory, pins this file's sha256 (which pins the parser
+through ``_VENDOR_MANIFEST``), and runs it with ``python3 -I`` on the staged pages
+(``scripts/install-vault-hooks.sh``). ``lint.py`` imports the same checker.
 
-Scope is what has actually broken in this vault's history (checked against every .md blob):
-a sync that prepends to a one-line ``sources: [...]`` list dropped an element's opening quote
-(21a50c8, 2026-11-21; Psych rejects it, PyYAML and js-yaml load a stray quote) or left an empty
-first element (``[, "..."]``, 290d09f..bc95ab9, 2026-10); and a top-level plain value holding
-``: `` (``summary: ... every scale: thesis``), which every parser rejects. None is visible to a
-regex field reader. Also caught: a frontmatter block that never closes. Symlinked pages are
-skipped (their target is checked when it is staged).
+The verdict is a real parse (PyYAML ``BaseLoader``: syntax and structure, every scalar a string),
+adjusted to YAML 1.2, the family Obsidian's parser belongs to: tabs used as separation space are
+allowed, U+0085/2028/2029 are ordinary characters, duplicate keys and explicit non-core tags are
+errors. Plus the checks a parser cannot make: merge-conflict markers, a top level that is not a
+mapping, a list item ending in an odd double quote (the trace of a dropped opening quote, which
+parsers accept as corrupt data), and a block that never closes. Calibrated against js-yaml 4.2
+(independent of PyYAML): every historical page version in the vault and 253 outside cases agree,
+apart from the documented by-design flags (tests/data/frontmatter-cases.json).
 
 Usage:  frontmatter_check.py [--root DIR] [--] FILE...   (absolute FILE paths ignore --root)
-        frontmatter_check.py --git-tree SHA --repo DIR      (every .md blob of a commit; backstop)
+        frontmatter_check.py [--root DIR] --files-from LIST (NUL-separated; no ARG_MAX limit)
+        frontmatter_check.py --git-tree SHA --repo DIR      (every .md/.markdown blob of a commit)
 Exit:   0 clean, 3 issues found (printed), 2 could not run (bad usage, no files, unreadable file,
-        git failure or timeout, failed self-test). The summary line on stderr is
-        ``frontmatter-check: N file(s), M issue(s)``, N counting pages actually read.
+        git failure or timeout, failed self-test, parser not matching its pin). The summary line on
+        stderr is ``frontmatter-check: N file(s), M issue(s)``, N counting pages actually read.
 """
 
 from __future__ import annotations
 
+import hashlib
+import importlib.util
 import re
 import subprocess
 import sys
 from pathlib import Path
 
-_FLOW_WS = " \t\n"
 _CLOSING_FENCE_RE = re.compile(r"\n---[ \t]*(?:\n|$)")
 _OPENING_FENCE_RE = re.compile(r"---[ \t]*\n")
-# A mapping key: double- or single-quoted, or plain (may contain spaces and colons not followed by
-# space), followed by `:` and then space or end of line.
-_KEY_RE = re.compile(
-    r"""(?P<key>"(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|(?:[^\s#'"\[\]{},&*!|>%@`:-]|-\S|:\S)(?:[^:\n]|:(?=\S))*?)"""
-    r"""[ \t]*:(?=[ \t]|$)[ \t]*(?P<val>.*)$"""
-)
-_BLOCK_SCALAR_RE = re.compile(r"[|>][+-]?[0-9]?[+-]?[ \t]*(?:#.*)?$")
 _CONFLICT_RE = re.compile(r"^(?:<{7}|={7}|>{7})(?:[ \t]|$)")
-_RESERVED_START = "*%@`"
+_ODD_BREAKS_RE = re.compile("[\u0085\u2028\u2029]")
+_CORE_TAG_PREFIX = "tag:yaml.org,2002:"
+_TOP_KEY_RE = re.compile(r"""^("(?:[^"\\]|\\.)*"|'(?:[^']|'')*'|[^\s#'"\-?:][^:]*?)[ \t]*:(?:[ \t]|$)""")
+
+# The parser: PyYAML 6.0.3, pure Python, vendored next to this file (obsidian_wiki/_vendor/yaml in
+# the framework, _vendor/yaml in the hooks dir). Pinned here by sha256, so pinning this file pins the
+# parser; loaded under a private module name, so it never shadows or is shadowed by an installed yaml.
+_VENDOR_DIR = Path(__file__).resolve().parent / "_vendor" / "yaml"
+_VENDOR_MANIFEST = {
+    "__init__.py": "b19dfcc333d6a75dfd73073901164507252f271b41d3b5f7d85510033a0547a7",
+    "composer.py": "fcaa37d16afa783594794a5ab94193dcb720f503c19ce3d59539c8311189f453",
+    "constructor.py": "90d8247da78b524c10618fd0e857f54f3d97570fe91b5c5513d024ef3faf88b0",
+    "dumper.py": "3cb72d66563064ba7b5e679477046ebf89d8399d940670c8532f3e94a7cb17ea",
+    "emitter.py": "8e086d694ede170837d5b1b407b45979aff6f40762f422a65eafd08e04290a44",
+    "error.py": "021f73fada072546c4f63f8cf18a7181244ce4280b09cc15cc980b2d1176171a",
+    "events.py": "e74fd392c810884e2ea7e94aa3f57e9c1cbeb402319083d0c58e6a0e1282787c",
+    "loader.py": "5156becc8aa6905482218abf3e04869b835226db4763645fff3438fdbd5f1cdd",
+    "nodes.py": "80f28d8fca4a09d87677882bde021820d9cf39a3b11a12405226211919cf13ce",
+    "parser.py": "8a55a9e6fbe0a07146cef3990c8b45a068c3e83e369e1959ad9ca30306b4a09a",
+    "reader.py": "d1d9b38ab3a20c6e17a38d519ee412ecaf6b918df18c78956ac7c330d4ea08dc",
+    "representer.py": "22e58ff9c016f6c1ca1274b4802a926bcf78935060e1c813c5a0f021c6d143e6",
+    "resolver.py": "f4bf9561f9b89961f1503d558385fbae30d12bfed565de9bf76c33abb63620a6",
+    "scanner.py": "60433788b652690c17710460da5d91e0c753d3318fd85f5e1e42862a71f25906",
+    "serializer.py": "0a1b85826854d35863e31808f0668abfabdf33606e8f06bd8bb7761401e3edc0",
+    "tokens.py": "953408cd2570f0c83dc2fe39f7e4e388e41eeb05738aa69196a5f6ffcf6ba79e",
+}
+_yaml = None
 
 
-def flow_list_issue(text: str, start: int, opener: str = "[") -> tuple[str | None, int]:
-    """Scan a flow collection from just after its opening bracket.
+def _vendored_yaml():
+    """Load the pinned parser once; any mismatch raises (the caller treats that as could-not-run)."""
+    global _yaml
+    if _yaml is not None:
+        return _yaml
+    present = {p.name for p in _VENDOR_DIR.glob("*.py")}
+    if present != set(_VENDOR_MANIFEST):
+        raise RuntimeError(f"vendored parser files differ from the pin: {sorted(present ^ set(_VENDOR_MANIFEST))}")
+    for name, digest in _VENDOR_MANIFEST.items():
+        if hashlib.sha256((_VENDOR_DIR / name).read_bytes()).hexdigest() != digest:
+            raise RuntimeError(f"vendored parser file {name} does not match its pin")
+    spec = importlib.util.spec_from_file_location(
+        "_frontmatter_check_yaml", _VENDOR_DIR / "__init__.py", submodule_search_locations=[str(_VENDOR_DIR)]
+    )
+    module = importlib.util.module_from_spec(spec)
+    sys.modules[spec.name] = module
+    write_bytecode, sys.dont_write_bytecode = sys.dont_write_bytecode, True
+    try:
+        spec.loader.exec_module(module)
+    finally:
+        sys.dont_write_bytecode = write_bytecode
+    if getattr(module, "__with_libyaml__", False):
+        raise RuntimeError("vendored parser loaded libyaml; expected the pure-Python parser")
+    _yaml = module
+    return module
 
-    Returns ``(reason or None, index just past the collection)``. Quoted elements must close and be
-    followed by ``,`` or a closing bracket; a plain element may not end in a double quote (a
-    dropped opening quote leaves the closing one there); empty elements and mismatched or
-    unbalanced brackets are flagged; nested collections are scanned, never skipped; only a comment
-    may follow the outermost collection on its line. A colon in a plain element is allowed (YAML
-    1.2 parsers and PyYAML accept ``[a:b]``). Tabs count as separation space.
-    """
-    closers = {"[": "]", "{": "}"}
-    stack = [closers[opener]]
-    i, n = start, len(text)
-    expect_element = True
-    value_pending = False  # just after `key:` inside a flow collection; an empty value is null
-    while i < n:
-        ch = text[i]
-        if ch in _FLOW_WS:
-            i += 1
+
+def _top_key(lines: list[str], index: int) -> str:
+    for k in range(min(index, len(lines) - 1), -1, -1):
+        match = _TOP_KEY_RE.match(lines[k])
+        if match:
+            key = match.group(1)
+            return key[1:-1] if key[:1] in "\"'" else key
+    return ""
+
+
+def _stray_quote_keys(data: dict) -> list[str]:
+    """Top-level keys holding a list item that ends in a double quote it did not start with: the
+    trace a dropped opening quote leaves (`["a", b c (x)", "d"]` loads `b c (x)"`). Parsers accept
+    it; the data is corrupt. Walks shared nodes once (YAML aliases must not blow this up)."""
+    seen: set[int] = set()
+
+    def stray(value) -> bool:
+        if id(value) in seen:
+            return False
+        seen.add(id(value))
+        if isinstance(value, list):
+            return any(
+                (isinstance(item, str) and _odd_quote_end(item)) or stray(item)
+                for item in value
+            )
+        if isinstance(value, dict):
+            return any(stray(v) for v in value.values())
+        return False
+
+    return [str(key) for key, value in data.items() if stray(value)]
+
+
+def _odd_quote_end(item: str) -> bool:
+    return item.endswith('"') and not item.startswith('"') and item.count('"') % 2 == 1
+
+
+def _node_issues(yaml, root) -> list[str]:
+    """Issues only the node graph shows: duplicate keys (YAML 1.2 parsers, Obsidian's among them,
+    reject them; PyYAML keeps the last) and explicit tags outside the core schema (`!important`)."""
+    found, seen, stack = [], set(), [root]
+    while stack:
+        node = stack.pop()
+        if id(node) in seen:
             continue
-        if ch == "#" and text[i - 1] in _FLOW_WS:
-            nl = text.find("\n", i)
-            i = n if nl == -1 else nl
-            continue
-        if ch in "]}":
-            value_pending = False
-            if ch != stack[-1]:
-                return "mismatched closing bracket", i
-            stack.pop()
-            i += 1
-            if not stack:
-                end = text.find("\n", i)
-                end = n if end == -1 else end
-                rest = text[i:end]
-                if rest.strip() and not rest.lstrip(" \t").startswith("#"):
-                    return "text after the closing bracket", end
-                return None, end
-            expect_element = False
-            continue
-        if ch == ",":
-            if expect_element and not value_pending:
-                return "empty element (a leading or doubled comma)", i
-            value_pending = False
-            expect_element = True
-            i += 1
-            continue
-        if not expect_element:
-            return "text after an element (missing comma or dropped quote?)", i
-        value_pending = False
-        if ch in closers:
-            stack.append(closers[ch])
-            i += 1
-            continue
-        if ch in "\"'":
-            i += 1
-            while i < n:
-                if ch == '"' and text[i] == "\\":
-                    i += 2
-                    continue
-                if text[i] == ch:
-                    if ch == "'" and i + 1 < n and text[i + 1] == "'":
-                        i += 2
-                        continue
-                    break
-                i += 1
-            if i >= n:
-                return "unterminated quoted element", n
-            i += 1
-            expect_element = False
-            continue
-        j = i
-        while j < n and text[j] not in ",]}\n" and not (text[j] == "#" and text[j - 1] in _FLOW_WS):
-            if text[j] == ":" and j + 1 < n and text[j + 1] in _FLOW_WS:
-                break  # `key: value` inside a flow collection; the value is scanned on its own
-            j += 1
-        if text[i:j].rstrip().endswith('"'):
-            return "stray double quote in an unquoted element (dropped opening quote?)", j
-        if j < n and text[j] == ":":
-            i = j + 1
-            expect_element = True
-            value_pending = True
-            continue
-        i = j
-        expect_element = False
-    return "unbalanced brackets", n
+        seen.add(id(node))
+        if not node.tag.startswith(_CORE_TAG_PREFIX):
+            found.append(f"unknown tag {node.tag!r} (quote the value)")
+        if isinstance(node, yaml.MappingNode):
+            keys = [k.value for k, _ in node.value if isinstance(k, yaml.ScalarNode)]
+            dupes = sorted({k for k in keys if keys.count(k) > 1})
+            if dupes:
+                found.append(f"duplicate key {dupes[0]!r}")
+            stack.extend(v for pair in node.value for v in pair)
+        elif isinstance(node, yaml.SequenceNode):
+            stack.extend(node.value)
+    return found
 
 
-def plain_scalar_issue(value: str) -> str | None:
-    """Why one line of a plain (unquoted) value cannot parse, or None.
-
-    ``a: b`` and a trailing ``a:`` are rejected by every YAML parser ("mapping values are not
-    allowed here"); a colon not followed by space (URLs, times) is fine; text after `` #`` is a
-    comment and is ignored.
-    """
-    cut = re.search(r"[ \t]#", value)
-    if cut:
-        value = value[: cut.start()]
-    value = value.rstrip()
-    if re.search(r":[ \t]", value) or value.endswith(":"):
-        return "': ' inside an unquoted value (quote the value)"
-    return None
+def _untab(frontmatter: str) -> str:
+    """YAML 1.2 (Obsidian) allows tabs as separation space; PyYAML (1.1) rejects some. Tabs in
+    indentation stay (invalid in both); others become spaces; whitespace-only lines become empty."""
+    out = []
+    for line in frontmatter.split("\n"):
+        body = line.lstrip(" \t")
+        lead = line[: len(line) - len(body)]
+        out.append("" if not body else lead + body.replace("\t", " "))
+    return "\n".join(out)
 
 
-def _indent(line: str) -> int:
-    return len(line) - len(line.lstrip(" "))
+def _parse(yaml, text: str):
+    loader = yaml.BaseLoader(text)
+    try:
+        node = loader.get_single_node()
+        if node is None:
+            return None, []
+        return loader.construct_document(node), _node_issues(yaml, node)
+    finally:
+        loader.dispose()
 
 
 def frontmatter_issues(frontmatter: str) -> list[dict[str, str]]:
-    """Issues for a frontmatter block (no fences): a structural pass over the YAML subset pages use.
-
-    Tracks indentation (block mappings and sequences), block scalars (``|``/``>``, whose content is
-    free text), multi-line quoted values, flow collections, and plain values with their
-    continuation lines. Reports one issue per broken construct, keyed by the top-level key.
-    """
-    issues: list[dict[str, str]] = []
+    """Issues for a frontmatter block (no fences): conflict markers, then a real YAML parse
+    (syntax and structure only: BaseLoader, every scalar a string), then two data checks the parser
+    cannot make: the top level must be a mapping, and no list item may carry a stray closing quote."""
     lines = frontmatter.split("\n")
-    offsets, pos = [], 0
-    for line in lines:
-        offsets.append(pos)
-        pos += len(line) + 1
-    n = len(lines)
-    top = ""
-
-    def flag(reason: str) -> None:
-        issues.append({"key": top, "issue": reason})
-
-    def line_of(index: int) -> int:
-        lo, hi = 0, n - 1
-        while lo < hi:
-            mid = (lo + hi + 1) // 2
-            if offsets[mid] <= index:
-                lo = mid
-            else:
-                hi = mid - 1
-        return lo
-
-    def value(i: int, col: int, text: str, owner: int) -> tuple[int, bool]:
-        """Check a value starting at column ``col`` of line ``i``; ``owner`` is the indent that a
-        continuation must exceed. Returns (next line index, opens a child block)."""
-        if text == "" or text.startswith("#"):
-            return i + 1, True
-        if _BLOCK_SCALAR_RE.match(text):
-            j = i + 1
-            while j < n and (lines[j].strip() == "" or _indent(lines[j]) > owner):
-                j += 1
-            return j, False
-        head = text[0]
-        if head in "[{":
-            reason, end = flow_list_issue(frontmatter, offsets[i] + col + 1, head)
-            if reason:
-                flag(reason)
-            return line_of(min(end, len(frontmatter) - 1)) + 1, False
-        if head in "\"'":
-            k, end = offsets[i] + col + 1, len(frontmatter)
-            while k < end:
-                if head == '"' and frontmatter[k] == "\\":
-                    k += 2
-                    continue
-                if frontmatter[k] == head:
-                    if head == "'" and k + 1 < end and frontmatter[k + 1] == "'":
-                        k += 2
-                        continue
-                    break
-                k += 1
-            if k >= end:
-                flag("unterminated quoted value")
-                return n, False
-            j = line_of(k)
-            rest = frontmatter[k + 1 : offsets[j] + len(lines[j])]
-            if rest.strip() and not rest.lstrip(" \t").startswith("#"):
-                flag("text after a closing quote")
-            return j + 1, False
-        if head in _RESERVED_START:
-            flag(f"value starts with reserved character {head!r} (quote the value)")
-        reason = plain_scalar_issue(text)
-        if reason:
-            flag(reason)
-        j = i + 1
-        while j < n and (lines[j].strip() == "" or (_indent(lines[j]) > owner and not lines[j].lstrip().startswith("#"))):
-            if lines[j].strip():
-                reason = plain_scalar_issue(lines[j].strip())
-                if reason:
-                    flag(reason)
-            j += 1
-        return j, False
-
-    # Block structure: a stack of (indent, kind) contexts, kind "map" or "seq".
-    stack: list[tuple[int, str]] = []
-    child_open: int | None = None  # indent of a key or item whose child block may start next
-    i = 0
-    while i < n:
-        raw = lines[i]
-        stripped = raw.strip()
-        if stripped == "" or stripped.startswith("#"):
-            i += 1
-            continue
-        if _CONFLICT_RE.match(raw):
-            flag("merge conflict marker")
-            i += 1
-            continue
-        lead = raw[: len(raw) - len(raw.lstrip(" \t"))]
-        if "\t" in lead:
-            flag("tab in indentation")
-            i += 1
-            continue
-        ind = len(lead)
-        body = raw[ind:]
-        if ind == 0:
-            top = ""
-        while stack and stack[-1][0] > ind:
-            stack.pop()
-        is_item = body == "-" or body.startswith("- ")
-        kind = "seq" if is_item else "map"
-        # `key:` followed by `- item` lines at the key's own indent, then the mapping resumes.
-        if kind == "map" and len(stack) >= 2 and stack[-1] == (ind, "seq") and stack[-2] == (ind, "map"):
-            stack.pop()
-        if not stack:
-            if ind != 0:
-                flag("unexpected indentation")
-                i += 1
-                continue
-            stack.append((0, kind))
-        elif stack[-1][0] < ind:
-            if child_open is None or ind <= child_open and not (is_item and ind == child_open):
-                flag("unexpected indentation")
-                i += 1
-                continue
-            stack.append((ind, kind))
-        elif stack[-1][1] != kind:
-            if not (is_item and child_open is not None and ind == child_open):
-                flag("mixed mapping and sequence at one indentation")
-                i += 1
-                continue
-            stack.append((ind, kind))
-        child_open = None
-        if is_item:
-            col = ind + 2 if body.startswith("- ") else ind + 1
-            content = body[2:].lstrip(" ") if body.startswith("- ") else ""
-            col += len(body[2:]) - len(content) if body.startswith("- ") else 0
-            m = _KEY_RE.match(content) if content and content[0] not in "[{\"'" else None
-            if m:
-                stack.append((col, "map"))
-                i, opens = value(i, col + m.start("val"), m.group("val"), col)
-                child_open = col if opens else None
-            else:
-                i, opens = value(i, col, content, ind)
-                child_open = ind if opens else None
-            continue
-        m = _KEY_RE.match(body)
-        if not m:
-            flag("line is not a 'key: value' pair")
-            i += 1
-            continue
-        if ind == 0:
-            key = m.group("key")
-            top = key[1:-1] if key[:1] in "\"'" else key
-        i, opens = value(i, ind + m.start("val"), m.group("val"), ind)
-        child_open = ind if opens else None
-    return issues
+    markers = [
+        {"key": _top_key(lines, i), "issue": "merge conflict marker"}
+        for i, line in enumerate(lines)
+        if _CONFLICT_RE.match(line)
+    ]
+    if markers:
+        return markers
+    # YAML 1.1 (PyYAML) treats U+0085/2028/2029 as line breaks; YAML 1.2 (Obsidian) treats them as
+    # ordinary characters. Parse with 1.2 semantics: inside quotes they stay valid, in a plain value
+    # they no longer split the line.
+    frontmatter = _ODD_BREAKS_RE.sub(" ", frontmatter)
+    yaml = _vendored_yaml()
+    try:
+        try:
+            data, node_issues = _parse(yaml, frontmatter)
+        except yaml.YAMLError as exc:
+            # By class name: submodule attributes are not reliable on a privately named package.
+            tab_error = type(exc).__name__ == "ScannerError" and ("\\t" in str(exc) or "tab" in str(exc))
+            if not tab_error or "\t" not in frontmatter:
+                raise
+            data, node_issues = _parse(yaml, _untab(frontmatter))
+    except yaml.YAMLError as exc:
+        # The start of the broken construct (context) names the key; where scanning gave up may be
+        # several keys later (an unterminated quote runs on to the end).
+        mark = getattr(exc, "context_mark", None) or getattr(exc, "problem_mark", None)
+        line = mark.line if mark is not None else 0
+        problem = getattr(exc, "problem", None) or str(exc).strip().splitlines()[0]
+        return [{"key": _top_key(lines, line), "issue": f"not valid YAML: {problem} (frontmatter line {line + 1})"}]
+    except RecursionError:
+        return [{"key": "", "issue": "not valid YAML: nested too deeply"}]
+    if node_issues:
+        return [{"key": "", "issue": issue} for issue in node_issues]
+    if data is None:
+        return []
+    if not isinstance(data, dict):
+        return [{"key": "", "issue": "frontmatter is not a 'key: value' mapping"}]
+    return [
+        {"key": key, "issue": "stray double quote at the end of a list item (dropped opening quote?)"}
+        for key in _stray_quote_keys(data)
+    ]
 
 
 def check_text(text: str) -> list[dict[str, str]]:
@@ -321,9 +235,23 @@ _KNOWN_BAD = '---\nsources: ["a (2026-11-21)", b c (2026-11-14)", "d"]\n---\n'
 _GIT_TIMEOUT = 50
 
 
-def _escape(name: str) -> str:
-    """One page per output line: a newline in a path must not split it."""
-    return name.replace("\\", "\\\\").replace("\n", "\\n").replace("\r", "\\r")
+def _escape(text: str) -> str:
+    """One page per output line, inert in a terminal: backslash, newline and every other control
+    character (C0, DEL, C1) are written as escapes, so a remote-written path cannot split a line or
+    send terminal escape sequences through the state file."""
+    out = []
+    for ch in text:
+        if ch == "\\":
+            out.append("\\\\")
+        elif ch == "\n":
+            out.append("\\n")
+        elif ch == "\r":
+            out.append("\\r")
+        elif ord(ch) < 0x20 or 0x7F <= ord(ch) < 0xA0:
+            out.append(f"\\x{ord(ch):02x}")
+        else:
+            out.append(ch)
+    return "".join(out)
 
 
 def check_bytes(raw: bytes) -> list[dict[str, str]]:
@@ -339,7 +267,7 @@ def _report(name: str, raw: bytes) -> int:
     issues = check_bytes(raw)
     for issue in issues:
         key = f"{issue['key']}: " if issue["key"] else ""
-        print(f"{_escape(name)}: {key}{issue['issue']}")
+        print(_escape(f"{name}: {key}{issue['issue']}"))
     return len(issues)
 
 
@@ -367,7 +295,7 @@ def git_tree(rev: str, repo: str) -> int:
                 continue
             meta, _, path = record.partition(b"\t")
             mode, kind, oid = meta.split(b" ")
-            if kind == b"blob" and mode in (b"100644", b"100755") and path.endswith(b".md"):
+            if kind == b"blob" and mode in (b"100644", b"100755") and path.lower().endswith((b".md", b".markdown")):
                 entries.append((path.decode("utf-8", "surrogateescape"), oid))
         if not entries:
             print("frontmatter-check: 0 file(s); nothing checked is not a pass", file=sys.stderr)
@@ -413,6 +341,16 @@ def main(argv: list[str]) -> int:
             return 2
         root = Path(args[1])
         args = args[2:]
+    if args[:1] == ["--files-from"]:
+        if len(args) != 2:
+            print("usage: frontmatter_check.py [--root DIR] --files-from FILE", file=sys.stderr)
+            return 2
+        try:
+            listed = Path(args[1]).read_bytes()
+        except OSError as exc:
+            print(f"frontmatter-check: cannot read the file list: {exc}", file=sys.stderr)
+            return 2
+        args = [n.decode("utf-8", "surrogateescape") for n in listed.split(b"\0") if n]
     if args[:1] == ["--"]:
         args = args[1:]
     if not args:
@@ -444,4 +382,9 @@ def main(argv: list[str]) -> int:
 
 
 if __name__ == "__main__":
-    sys.exit(main(sys.argv[1:]))
+    try:
+        code = main(sys.argv[1:])
+    except Exception as exc:  # a pin mismatch, a missing parser, anything: could not run, never a pass
+        print(f"frontmatter-check: could not run: {exc}", file=sys.stderr)
+        code = 2
+    sys.exit(code)

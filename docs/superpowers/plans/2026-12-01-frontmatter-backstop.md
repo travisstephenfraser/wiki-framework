@@ -278,3 +278,24 @@ returned "yes, with conditions": the historic shapes and the sync routes worked,
 | L8: stale-install covered one file; login lines unpinned; garbage heartbeat silent | every pinned file is compared with the framework; `login_sha256` and `installer_sha256` pinned and verified (the zshrc block verifies the login lines before sourcing them); a heartbeat counts only in its exact shape |
 | L11: 18 of 31 parser-rejected shapes passed | a structural YAML-subset pass (indentation, block scalars, multi-line quoted values, flow maps, quoted keys, tabs, reserved characters); 0 false positives over the 4,192-blob history, 31/31 on the reviewer's corpus |
 | L5, L7, L9, L15, L16 (should-fix) | lenient opener and bare CR; hook problems reported beside a completed scan; file-mode self-test and explicit symlink-only pass; older zsh lines print state text raw; vault-sync vendored as `scripts/vault-sync` so CI runs its tests, with a local tripwire that the deployed copy is identical |
+
+## v4: a real parser, after the second zero-context run (2026-12-02)
+
+The re-run confirmed 7 of 8 earlier failures fixed and the plumbing sound, and showed the hand-written
+YAML subset failing in both directions on an outside corpus (19 valid shapes blocked, 26 broken ones
+passed; none in the vault yet). Decision (Travis): vendor a real parser.
+
+- `obsidian_wiki/_vendor/yaml`: PyYAML 6.0.3 pure Python (MIT; provenance and RECORD hashes in
+  `_vendor/README.md`), pinned by `_VENDOR_MANIFEST` inside the checker, loaded privately, `BaseLoader`
+  only. Adjusted to YAML 1.2 (tabs as separation space, U+0085/2028/2029 as ordinary characters,
+  duplicate keys and non-core tags rejected). Calibrated against js-yaml 4.2, not PyYAML (that would
+  compare the checker with itself): 4,194 historical blobs 0 FP / 0 FN; 253 outside cases agree except
+  the documented by-design flags; 19,000 emitter-generated valid documents (PyYAML and Psych) 0 flags.
+- N3 install from `git show HEAD:` and refuse a checkout that is not its repository's top level; N4 an
+  unverifiable install check is a yellow line; N5 the lock owner is pid plus start time (ps pads
+  `lstart`, read trims it: caught by a test); N6 refuse a hooks dir inside the vault; N7 the running
+  vault-sync is compared with the framework; N8 file lists instead of argv; N9 control bytes stored
+  escaped; N10 `.MD`/`.markdown` checked; N12 a zero or bad timeout falls back to the default; N14
+  SIGPIPE ignored; the backstop honours the notifier seam. Not changed (git behaviour, surfaced by the
+  failure counter): N11 an ignored file overwritten by an incoming tracked file; N13 a non-UTF-8 path
+  from a remote failing the fast-forward on APFS.

@@ -31,8 +31,12 @@ git -C "$VAULT" rev-parse --git-dir >/dev/null
 # refuse rather than let `git status` fail into an empty (passing) answer.
 git -C "$HERE" rev-parse --verify --quiet HEAD >/dev/null \
   || { echo "refusing: $HERE is not a git checkout with a commit; install only reviewed, committed code" >&2; exit 1; }
-for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py scripts/install-vault-hooks.sh \
-         scripts/vault-frontmatter-check scripts/vault-hub-check scripts/frontmatter-login.zsh; do
+# The checkout must be its own repository, not an ignored folder inside some other one.
+[ "$(cd "$(git -C "$HERE" rev-parse --show-toplevel)" && pwd -P)" = "$(cd "$HERE" && pwd -P)" ] \
+  || { echo "refusing: $HERE is not the top level of its git repository" >&2; exit 1; }
+for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py obsidian_wiki/_vendor \
+         scripts/install-vault-hooks.sh scripts/vault-frontmatter-check scripts/vault-hub-check \
+         scripts/frontmatter-login.zsh; do
   st=$(git -C "$HERE" status --porcelain -- "$f") || { echo "refusing: git status failed for $f" >&2; exit 1; }
   if [ -n "$st" ]; then
     echo "refusing: $f has uncommitted changes; install only reviewed, committed code" >&2
@@ -42,6 +46,11 @@ done
 "$PY" -c 'import sys; sys.exit(0 if sys.version_info >= (3, 9) else 1)' \
   || { echo "refusing: $PY is older than Python 3.9" >&2; exit 1; }
 
+# The hooks dir must live outside the vault: inside it, the sync job would commit and push it, and a
+# remote edit of a script together with PINNED would then run here.
+vault_real=$(cd "$VAULT" && pwd -P)
+mkdir -p "$DEST" && dest_real=$(cd "$DEST" && pwd -P) || { echo "refusing: cannot create $DEST" >&2; exit 1; }
+case "$dest_real/" in "$vault_real"/*) echo "refusing: hooks dir $DEST is inside the vault" >&2; exit 1 ;; esac
 existing=$(git -C "$VAULT" config --get core.hooksPath || true)
 if [ -n "$existing" ] && [ "$existing" != "$DEST" ]; then
   echo "refusing: $VAULT already sets core.hooksPath=$existing" >&2
@@ -56,13 +65,22 @@ if [ -z "$existing" ]; then
 fi
 
 mkdir -p "$DEST"
-cp "$HERE/obsidian_wiki/hub_contract.py" "$DEST/hub_contract.py"
-cp "$HERE/obsidian_wiki/frontmatter_check.py" "$DEST/frontmatter_check.py"
+# Install the COMMITTED content (git show HEAD:), never the working tree: an assume-unchanged or
+# skip-worktree edit is invisible to `git status` but not to cp.
+show() { git -C "$HERE" show "HEAD:$1" > "$2" || { echo "refusing: cannot read $1 at HEAD" >&2; exit 1; }; }
+show obsidian_wiki/hub_contract.py "$DEST/hub_contract.py"
+show obsidian_wiki/frontmatter_check.py "$DEST/frontmatter_check.py"
 for s in vault-frontmatter-check vault-hub-check; do
-  cp "$HERE/scripts/$s" "$DEST/$s"
+  show "scripts/$s" "$DEST/$s"
   chmod +x "$DEST/$s"
 done
-cp "$HERE/scripts/frontmatter-login.zsh" "$DEST/frontmatter-login.zsh"
+show scripts/frontmatter-login.zsh "$DEST/frontmatter-login.zsh"
+VTMP=$(mktemp -d)
+git -C "$HERE" archive HEAD obsidian_wiki/_vendor | tar -x -C "$VTMP" \
+  || { echo "refusing: cannot read obsidian_wiki/_vendor at HEAD" >&2; rm -rf "$VTMP"; exit 1; }
+rm -rf "$DEST/_vendor"
+mv "$VTMP/obsidian_wiki/_vendor" "$DEST/_vendor"
+rm -rf "$VTMP"
 sha=$(sha256 "$DEST/hub_contract.py")
 fm_sha=$(sha256 "$DEST/frontmatter_check.py")
 
@@ -85,15 +103,20 @@ trap 'rm -rf "$TMP"' EXIT
 # pathspec: GIT_GLOB_PATHSPECS / --literal-pathspecs would change what '*.md' matches.
 git diff --cached --name-only -z --diff-filter=d > "$TMP/staged" \
   || block "could not list staged pages for the frontmatter check."
-FILES=()
-while IFS= read -r -d '' f; do case "$f" in *.md) FILES+=("$f") ;; esac; done < "$TMP/staged"
-if [ ${#FILES[@]} -gt 0 ]; then
+# .md and .markdown in any case; the list goes to git and the checker as a NUL-separated file, so a
+# commit of any size fits (no ARG_MAX).
+: > "$TMP/md"
+nfiles=0
+while IFS= read -r -d '' f; do
+  case "$(printf '%s' "$f" | tr 'A-Z' 'a-z')" in *.md|*.markdown) printf '%s\0' "$f" >> "$TMP/md"; nfiles=$((nfiles + 1)) ;; esac
+done < "$TMP/staged"
+if [ "$nfiles" -gt 0 ]; then
   [ -n "$(sed -n 's/^fm_sha256=//p' "$DIR/PINNED")" ] && [ -f "$DIR/frontmatter_check.py" ] \
     && [ "$(sed -n 's/^fm_sha256=//p' "$DIR/PINNED")" = "$(sha256 "$DIR/frontmatter_check.py")" ] \
     || block "frontmatter_check.py is missing or does not match its pinned sha256; re-run install-vault-hooks.sh after review."
-  mkdir "$TMP/fm" && git checkout-index --prefix="$TMP/fm/" -- "${FILES[@]}" \
+  mkdir "$TMP/fm" && git checkout-index --prefix="$TMP/fm/" -z --stdin < "$TMP/md" \
     || block "could not export staged pages for the frontmatter check."
-  env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$HOME" "$PY" -I "$DIR/frontmatter_check.py" --root "$TMP/fm" -- "${FILES[@]}"
+  env -i PATH=/opt/homebrew/bin:/usr/bin:/bin HOME="$HOME" "$PY" -I "$DIR/frontmatter_check.py" --root "$TMP/fm" --files-from "$TMP/md"
   rc=$?
   case $rc in
     0) ;;
@@ -139,7 +162,8 @@ chmod +x "$DEST/pre-commit"
 # PINNED last: the hook and the scripts it pins exist by now.
 printf 'sha256=%s\nfm_sha256=%s\nfmcheck_sha256=%s\nhubcheck_sha256=%s\nhook_sha256=%s\nlogin_sha256=%s\ninstaller_sha256=%s\ncommit=%s\npython=%s\ninstalled=%s\n' \
   "$sha" "$fm_sha" "$(sha256 "$DEST/vault-frontmatter-check")" "$(sha256 "$DEST/vault-hub-check")" \
-  "$(sha256 "$DEST/pre-commit")" "$(sha256 "$DEST/frontmatter-login.zsh")" "$(sha256 "$HERE/scripts/install-vault-hooks.sh")" \
+  "$(sha256 "$DEST/pre-commit")" "$(sha256 "$DEST/frontmatter-login.zsh")" \
+  "$(git -C "$HERE" show HEAD:scripts/install-vault-hooks.sh | if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1)" \
   "$(git -C "$HERE" rev-parse HEAD)" "$PY" "$(date '+%Y-%m-%dT%H:%M:%S%z')" > "$DEST/PINNED"
 git -C "$VAULT" config core.hooksPath "$DEST"
 echo "installed: $DEST (hub_contract.py sha256 $sha); $VAULT core.hooksPath -> $DEST"

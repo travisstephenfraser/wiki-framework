@@ -1,0 +1,1776 @@
+{
+ "oracle": "js-yaml 4.2.0, labels generated 2026-12-02; by-design exceptions carry their reason",
+ "cases": [
+  {
+   "id": "FP01a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntitle: x\nsummary:\n  long text here\n  second line\ntags: [a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP02a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntitle:\n  \"x\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP02b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntags:\n  [a, b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP02c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nsummary:\n  'single quoted'\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP03a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nmeta: {\"a\": 1, \"b\": \"c\"}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP03b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nmeta: {'k': v}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP03c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n{\"title\": \"x\", \"tags\": [\"a\"]}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP04a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntags: [alpha beta\n  gamma, delta]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP04b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nm: {a: long text\n  wrapped, b: 2}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP05a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n  title: x\n  tags:\n    - a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP06a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nbase: &b\n  a: 1\nuse: *b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP06b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nx: &a [1, 2]\ny: *a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP06c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nbase: &b {a: 1}\nother:\n  <<: *b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP06d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nx: &a hello\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP07a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: !!str 5\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP07b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: !!map {a: b}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP07c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: !!seq\n  - a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP07d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ncreated: !!timestamp 2026-01-01\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP08a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nsources:\n  - \"title\": \"x\"\n    \"url\": \"y\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP09a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nm:\n  - - a: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP09b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nm:\n  - - a\n    - b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nd: |\n  text: with colon\n  # not comment\n\n   odd indent\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nd: >-\n    deep\n  shallow: x\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FP10c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nd: |+\n  keep\n\n\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nd: |2\n    two extra\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10e",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nd: | # comment\n  text\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10f",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nitems:\n  - |\n    block: in item\n  - >\n    other\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10g",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nitems:\n- k: |\n    a: b\n  j: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10h",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nd: |\n  line\n  \ttab inside\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10i",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nd: >\n\n  after blank\n   \nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP10j",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  b: |-\n    x: y\n  c: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP11a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntags:\n- a\n- b\ntitle: x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP11b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  b:\n  - x\n  - y\n  c: 1\nd: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP11c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nsources:\n  -\n    title: x\n    url: y\n  - title: z\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP11d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n- b:\n  - c\n  d: 1\n- e\nf: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP11e",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n- b:\n    c: d\n- e\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP12a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: \"line one\n  line two\n\n  para \\\" esc\"\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP12b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: 'it''s\n  multi'\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP12c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: \"x\" # comment\nu: 'y'   \n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP12d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: \"ends with backslash \\\\\"\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP12e",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: 'C:\\path\\'\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP12f",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: \"fold \\\n  next\"\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP12g",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nitems:\n  - \"multi\n    line\"\n  - b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP13a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n# top\na:\n      # odd comment\n  b: 1\n # another\nc: 2 # trailing\nd: # only comment\n  e: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP13b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntags: [a, b] # c\nt: v #c: d\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP13c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  # c\n  - x\n  # c2\n  - y\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP14a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n\"my key\": v\n'k': v\nmy key: v\nkey's: v\nkey \"q\": v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FP14b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n日本語: v\n😀: v\n1: v\n2026-01-01: v\nkey : v\n-dash: v\na-b_c.d: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP14c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:b: v\nurl:http: v\n?q: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP15a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntitle: 日本語：テスト\nq: “curly” — dash\nn: a b\ne: 😀\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP15b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "﻿---\ntitle: bom\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP15c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nq: \"a b\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP15d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntitle: café über no wait\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP16a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\nb:   \nc: ~\nd: []\ne: {}\nf: ''\ng: \"\"\nh: null\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP16b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP16c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n# only a comment\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP16d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n\n\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP16e",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n\nb:\n  - \n  - x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP17a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\r\ntitle: x\r\ntags:\r\n  - a\r\nd: |\r\n  text\r\nl: [a,\r\n  b]\r\n---\r\nbody\r\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP17b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "﻿---\r\ntitle: x\r\n---\r\nbody\r\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP17c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "--- \ntitle: x\n---  \nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP17d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntitle: x\n---",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP18a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nrelated: [[Page]]\nr2:\n  - [[Page|alias]]\n  - \"[[x]]\"\nu: [http://a.b/c:d, x:y]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP18b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nlinks: [[[A]], [[B C]]]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP19a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\naliases: [Project \"Alpha\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP19b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nh: [6' 2\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "a list item ending in an odd double quote is read as a dropped opening quote"
+  },
+  {
+   "id": "FP19c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na: [say \"hi\" now, x]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP19d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na: [it's, don't]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP20a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntags: [\n  a,\n  b,\n]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP20b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntags: [a, # c\n  b, {x: 1, y: [2, 3]}]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP20c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nm: {a: 1,\n  b: 2}\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP20d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nm: {a, b: , c: }\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP21a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\np: C:\\Users\\x\nt: 10:30\nr: a:b\nu: http://x.y/z\nh: x #y\nq: why?\nn: -1\nm: -foo\ne: a - b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP21b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: first\n  - second line\n  third\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP21c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nt: a 'b' \"c\" d\nu: it's\nv: 100%\nw: a, b\nx: a] b\ny: a} b\nz: a | b > c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP21d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ns: x :y\nt: a::b\nu: :smile:\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FP22a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntitle: {{title}}\ntags: [{{tags}}]\ndate: <% tp.date.now() %>\n---\nbody\n",
+   "expect": "flag",
+   "why": "an unrendered Templater placeholder ({{title}}) loads as a mapping key; PyYAML rejects it"
+  },
+  {
+   "id": "FP23a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n\nSome prose here.\n\n---\n\nMore prose.\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FP23b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n## Heading\ntext\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FP24a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  b:\n    c:\n      d: 1\ne: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP24b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  - b: 1\n    c:\n      - d: 2\n        e:\n        - f\n    g: 3\nh: 4\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP25a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk:\tv\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP25b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: v\t\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP25c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na: 1\n\t\nb: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP25d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: a\tb\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP26a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na: 1\n...\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP26b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  - \n  - x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP26c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  -\tfoo\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP27a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\ntitle: A\ncreated: 2026-11-21\nupdated: 2026-11-21T10:00:00-08:00\nsources: [\"a (2026-11-21)\", \"b: c\"]\nconfidence: 0.8\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP27b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: a\n  b\n\n  c\nj: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP28a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n    b: 1\n    c: 2\nd:\n  e: 3\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP28b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  - x\n  -   y\n  -     k: v\n        j: w\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP28c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\n- a\n- b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FP28d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: '?'\nj: |\n  x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP29a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na: 1 # c\n  # indented comment\nb: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP29b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\na:\n  b: 1\n\n\n  c: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP29c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nlist:\n  - a\n\n  - b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP30a",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: >\n  text\n# comment at 0\nj: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP30b",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: !important\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FP30c",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: =foo\nj: <bar>\nl: ~/path\nm: $HOME\nn: \\back\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FP30d",
+   "source": "fable-2026-12-02 (author intent: valid)",
+   "page": "---\nk: 'a' # c\nj: \"b\"\t# c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FN01a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\np: \"C:\\Users\\q\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN01b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\np: \"regex \\d+\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN02a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: - a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN03a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: | text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN03b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: > text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN04a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: ,a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN04b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: ]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN04c",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: }\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN06a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [a,\tb]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FN07a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: ab: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN07b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: a b: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN08a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [*x]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN09a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: 'a'\n  b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN10a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: |x\n  t\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN10b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: |12\n  t\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN11a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\n%YAML 1.2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN12a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [a]: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN12b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: {a: b}: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN13a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na:\n      b: 1\n   c: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN14a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\n  b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN15a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na:\n  - x\n  y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN15b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na:\n  - x\n  y: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN16a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [a, b]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN16b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [a}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN16c",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: {a: [}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN17a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [a, [\"b, c]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN18a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\n\"a: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN18b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\n'a: b\nc: d\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN19a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: @x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN19b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: `x`\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN19c",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: %x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN20a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\njust text\nb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN21a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\nkey:value\nb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nt: \"unterminated\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nt: 'unterminated\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22c",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\ns: text\n  more: here\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22d",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nm: {a: b, c}}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22e",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nm: {a: b\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22f",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\n\"k: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22g",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na:\n\tb: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22h",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "--- \nsummary: a: b\n---\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22i",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\rsummary: a: b\r---\r",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22j",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\n\ta: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN22k",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\n \tb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN23a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: a\u0000b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN23b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: a\u0007b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN24a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: &\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN25a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: |\n    a\n  b\n c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN26a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\n? a\nb: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "FN27a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nsources: [\"a (2026-11-21)\", b c (2026-11-14)\", \"d\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "the dropped-quote corruption itself: parsers accept it, the data is corrupt"
+  },
+  {
+   "id": "FN27b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nsources: [, \"a\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN27c",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nsummary: this is every scale: thesis\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN27d",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\ntitle: x\nno close\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN27e",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nsources: [\"a\", \"b\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN27f",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nsources: [\"a\" \"b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN27g",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\ntitle: Re: hello\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN27h",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\ntitle: ends with colon:\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28a",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\n<<<<<<< HEAD\ntitle: a\n=======\ntitle: b\n>>>>>>> x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28b",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na:\n  - x\n - y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28c",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\n b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28d",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na:\n  b: 1\n c: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28e",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: [1, 2\nb: 3]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28f",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: 'a' 'b'\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28g",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: \"a\"b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28h",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\n- a\nb: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28i",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\n- b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28j",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [a, b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28k",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: !!str [a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28l",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: &a [a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28m",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: !t 'unterminated\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28n",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nitems:\n  - 'unterminated\n  - b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28o",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nitems:\n  - k: \"unterminated\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28p",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nitems:\n  - [a, b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28q",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nitems:\n  - a: b: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28r",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: a\n  b: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28s",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk:\n  a\n  b: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28t",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: b\n  # c\n  d\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28u",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: {a: b,, c: d}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28v",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: {\"a\" \"b\"}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28w",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: [\"a\": \"b\" \"c\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28x",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\na: 1\na:b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28y",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: \"a\\xZZ\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "FN28z",
+   "source": "fable-2026-12-02 (author intent: invalid)",
+   "page": "---\nk: |\n  a\nb\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:unterminated dq scalar",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: \"foo\ncategory: x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:unterminated sq scalar",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: 'foo\ncategory: x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:dq then trailing",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: \"foo\" bar\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:tab indent",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags:\n\t- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:block list dropped quote",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources:\n  - \"a\n  - \"b\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:nested flow empty elem",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nmeta:\n  tags: [, a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:key with space, colon value",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ndate created: a: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:quoted key empty elem",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\n\"sources\": [, \"a\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:flow map broken",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nmeta: {a: \"b}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:flow map empty elem",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nmeta: {, a: b}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:wrapped plain scalar w/ colon",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: foo\n  bar: baz\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:unclosed bracket",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a, b\ntitle: x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:extra close",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a, b]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:missing comma quoted",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [\"a\" \"b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:lost closing quote first",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [\"a, \"b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:lost closing quote last",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [\"a\", \"b]\ntitle: x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:lost opening quote sq",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [a', 'b']\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:doubled comma",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a,, b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:plain colon-space",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: a: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:plain trailing colon",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: a:\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:dup keys",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: a\ntitle: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:bad indent mapping",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: a\n  category: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:colon no space key",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle:foo\n---\nbody\n",
+   "expect": "flag",
+   "why": "frontmatter that is not a mapping (a bare scalar) is broken for every consumer"
+  },
+  {
+   "id": "shape:wikilinks unquoted pair",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nrelated: [[a]], [[b]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:anchor junk",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: *foo\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:pct directive",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: %foo\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:at sign",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: @foo\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:backtick",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: `foo`\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:list item colon",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags:\n  - a: b: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:dash value colon",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: - a: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:empty elem multi-line",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a,\n  , b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:brace in list unclosed",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [{a: b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:leading space key",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\n title: x\ncategory: y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:v quoted colon",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: \"a: b\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v url",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nurl: https://x.y/z\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v time",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntime: 12:30\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v comment colon",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: foo # note: x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v block scalar",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: |\n  a: b: c\n  [, x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v folded",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: >-\n  a: b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v empty list",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: []\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v trailing comma",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a, b,]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v multi-line flow",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [\n  \"a\",\n  \"b\"\n]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v wikilink quoted",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nrelated: [\"[[a]]\", \"[[b|c]]\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v nested wikilink",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nrelated: [[a]]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v flow colon elem",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a:b, c]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v flow map elem",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a: b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v escaped quote",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [\"a\\\"b\", 'c''d']\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v plain w/ dq inside flow",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [a\"b, c]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v plain w/ apostrophe",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [it's, b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v multi-line dq scalar unindented-ish",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: \"foo\n  bar: baz: q\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v multi-line dq scalar col0",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: \"foo\nbar: baz: q\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v multiline plain",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: foo\n  bar baz\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v hash in quoted list",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsources: [\"a #b\", \"c\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v list comment",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntags: [a, b] # c: d\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v null",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary:\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v tilde",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: ~\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v key dash",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nbase-confidence: 0.5\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v colon tab",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: a:b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v question",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: what? yes\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v date",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ncreated: 2026-01-01T10:00:00\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v block list of maps",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nitems:\n  - a: b\n    c: d\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v flow in block seq",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nitems:\n  - [a, b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v windows path",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\npath: C:\\foo\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v colon at end in quotes",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: 'a:'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v emoji",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: héllo ✓\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v indented block scalar keep",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: |+\n  x\n\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v literal with col0 blank",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\nsummary: |\n  a\n\n  b: c: d\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "shape:v hash no space",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: a#b: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "shape:conflict marker",
+   "source": "fable-2026-12-02 shape corpus",
+   "page": "---\ntitle: a\n<<<<<<< HEAD\nsources: [a]\n=======\nsources: [b]\n>>>>>>> theirs\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  }
+ ]
+}

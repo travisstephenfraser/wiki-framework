@@ -29,7 +29,10 @@
 # check writes its own `unchecked` state instead of being skipped.
 
 set -u
+SELF="$(cd "$(dirname "$0")" && pwd)/$(basename "$0")"
 export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+# A reader that goes away (vault-sync | head) must not kill the run mid post-sync with the lock held.
+trap '' PIPE
 
 CONFIG="${VAULT_SYNC_CONFIG:-$HOME/.obsidian-wiki/config}"
 KEY="${VAULT_SYNC_KEY:-$HOME/.ssh/id_vault_deploy_laptop}"
@@ -37,6 +40,9 @@ STATE_DIR="${VAULT_SYNC_STATE_DIR:-$HOME/bin}"
 HOOKS_DIR="${VAULT_HOOKS_DIR:-$HOME/.config/vault-hooks}"
 CHECK_TIMEOUT="${VAULT_SYNC_CHECK_TIMEOUT:-60}"
 NET_TIMEOUT="${VAULT_SYNC_NET_TIMEOUT:-300}"
+# A zero, negative or non-numeric timeout would disable the alarm: fall back to the defaults.
+case "$CHECK_TIMEOUT" in ''|*[!0-9]*|0) CHECK_TIMEOUT=60 ;; esac
+case "$NET_TIMEOUT" in ''|*[!0-9]*|0) NET_TIMEOUT=300 ;; esac
 VAULT=""
 FAIL_FILE="$STATE_DIR/.vault-sync-failures"
 LAST_OK="$STATE_DIR/.vault-sync-last-ok"
@@ -85,7 +91,8 @@ run_check() {  # <label> <script> <PINNED key> <unchecked state file>
     # output open must not outlive the timeout. Output goes to a file, not a pipe, for the same reason.
     out="$STATE_DIR/.post-sync-$$.out"
     VAULT_HOOKS_DIR="$HOOKS_DIR" VAULT_FM_STATE_DIR="$STATE_DIR" VAULT_HUB_STATE_DIR="$STATE_DIR" \
-      VAULT_SYNC_QUIET="$QUIET" OBSIDIAN_WIKI_REPO="${OBSIDIAN_WIKI_REPO:-}" \
+      VAULT_SYNC_QUIET="$QUIET" VAULT_SYNC_OSASCRIPT="$OSASCRIPT" VAULT_SYNC_SELF="$SELF" \
+      OBSIDIAN_WIKI_REPO="${OBSIDIAN_WIKI_REPO:-}" \
       with_timeout "$CHECK_TIMEOUT" "$script" "$VAULT" > "$out" 2>&1
     rc=$?
     if [ $rc -eq 0 ]; then
@@ -135,11 +142,14 @@ ok() {
 # The lock holds its owner's pid. A lock whose owner is gone (kill -9, power loss) is reclaimed at
 # once; only a live vault-sync is a reason to skip. A lock that cannot be created at all (state
 # dir missing or unwritable) is a failure, surfaced by notification since no counter can be written.
-take_lock() { mkdir "$LOCK_DIR" 2>/dev/null && echo $$ > "$LOCK_DIR/pid"; }
+# The owner is identified by pid AND start time, so a reused pid (any later process, even one with
+# "vault-sync" in its arguments) never makes a dead owner's lock look live.
+started() { ps -o lstart= -p "$1" 2>/dev/null | sed 's/^ *//; s/ *$//'; }  # ps pads; read trims
+take_lock() { mkdir "$LOCK_DIR" 2>/dev/null && printf '%s %s\n' "$$" "$(started $$)" > "$LOCK_DIR/pid"; }
 if ! take_lock; then
   if [ -d "$LOCK_DIR" ]; then
-    owner=$(cat "$LOCK_DIR/pid" 2>/dev/null)
-    if [ -n "$owner" ] && ps -p "$owner" -o command= 2>/dev/null | grep -q vault-sync; then
+    read -r owner owner_start < "$LOCK_DIR/pid" 2>/dev/null || owner=""
+    if [ -n "$owner" ] && [ -n "${owner_start:-}" ] && [ "$(started "$owner")" = "$owner_start" ]; then
       log "skip: another vault-sync is running (pid $owner)"
       exit 0
     fi

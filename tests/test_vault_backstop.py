@@ -69,6 +69,7 @@ def _framework(root: Path) -> Path:
         shutil.copy(REPO / "scripts" / name, fw / "scripts")
     for name in ("hub_contract.py", "frontmatter_check.py"):
         shutil.copy(REPO / "obsidian_wiki" / name, fw / "obsidian_wiki")
+    shutil.copytree(REPO / "obsidian_wiki" / "_vendor", fw / "obsidian_wiki" / "_vendor")
     _git(fw, "init", "-q")
     _git(fw, "add", "-A")
     _git(fw, "commit", "-q", "-m", "fw")
@@ -142,6 +143,7 @@ class Box:
             "VAULT_HOOKS_DIR": str(self.hooks),
             "VAULT_FM_STATE_DIR": str(self.state),
             "VAULT_SYNC_QUIET": "0",
+            "OBSIDIAN_WIKI_REPO": str(self.fw),
             **extra,
         }
 
@@ -592,16 +594,33 @@ def test_vault_sync_notify_passes_text_as_data(tmp_path: Path) -> None:
 # --- calibration on real history (opt-in) -----------------------------------------------------
 
 
-def test_calibration_against_pyyaml_over_vault_history() -> None:
+def _jsyaml_verdicts(frontmatters: list) -> list[bool]:
+    """js-yaml (YAML 1.2, Obsidian's family): an oracle independent of the checker's vendored PyYAML."""
+    import glob
+    import json as _json
+
+    module = os.environ.get("OBSIDIAN_WIKI_JSYAML") or (sorted(glob.glob(os.path.expanduser("~/.npm/_npx/*/node_modules/js-yaml"))) or [None])[-1]
+    if not module or not shutil.which("node"):
+        pytest.skip("node + js-yaml not available (set OBSIDIAN_WIKI_JSYAML)")
+    script = (
+        f"const y=require({_json.dumps(module)});let s='';process.stdin.on('data',d=>s+=d);"
+        "process.stdin.on('end',()=>{process.stdout.write(JSON.stringify(JSON.parse(s).map(f=>{"
+        "if(f===null)return true;if(f===false)return false;"
+        "try{const d=y.load(f);return d==null||(typeof d==='object'&&!Array.isArray(d))}catch(e){return false}})))})"
+    )
+    out = subprocess.run(["node", "-e", script], input=_json.dumps(frontmatters), capture_output=True, text=True, check=True)
+    return _json.loads(out.stdout)
+
+
+def test_calibration_against_js_yaml_over_vault_history() -> None:
     """Known answer from data outside the pipeline. Set OBSIDIAN_WIKI_CALIBRATION_VAULT to the vault.
 
     Population: every distinct .md blob (mode 100644/100755) that `git log --raw` shows added or
-    modified in a commit reachable from HEAD (merge commits show no diff and add none). Oracle: PyYAML rejects the frontmatter, or loads a list item ending in a stray quote.
-    Pass: the checker's flagged set equals the oracle's (no false positives, no false negatives).
-    Recorded 2026-12-02 by this harness: 4,192 blobs, 39 flagged, 0 FP, 0 FN. (A per-commit
-    diff-tree scan counts 4,194; the floor below is this harness's own count.)
+    modified in a commit reachable from HEAD. Oracle: js-yaml rejects the frontmatter or it is not a
+    mapping (independent of the checker's vendored PyYAML). Pass: flagged == oracle positives, except
+    the stray-quote rule, flagged by design on data parsers accept. Recorded 2026-12-02: 4,194 blobs,
+    39 flagged, 0 false positives, 0 false negatives.
     """
-    yaml = pytest.importorskip("yaml")
     root = os.environ.get("OBSIDIAN_WIKI_CALIBRATION_VAULT")
     if not root:
         pytest.skip("OBSIDIAN_WIKI_CALIBRATION_VAULT not set")
@@ -610,34 +629,6 @@ def test_calibration_against_pyyaml_over_vault_history() -> None:
     import re
 
     vault = Path(root)
-
-    def oracle(raw: bytes) -> bool:
-        try:
-            text = raw.decode("utf-8").replace("\r\n", "\n")
-        except UnicodeDecodeError:
-            return True
-        text = text.lstrip("﻿")
-        if not text.startswith("---\n"):
-            return False
-        close = re.search(r"\n---[ \t]*(?:\n|$)", text[3:])
-        if not close:
-            return True
-        try:
-            data = yaml.safe_load(text[4 : 3 + close.start() + 1])
-        except yaml.YAMLError:
-            return True
-
-        def stray(v) -> bool:
-            if isinstance(v, str):
-                return v.endswith('"')
-            if isinstance(v, list):
-                return any(stray(x) for x in v)
-            if isinstance(v, dict):
-                return any(stray(x) for x in v.values())
-            return False
-
-        return isinstance(data, dict) and any(isinstance(v, list) and stray(v) for v in data.values())
-
     log = subprocess.run(
         ["git", "-C", str(vault), "log", "--format=", "--raw", "-z", "--no-renames", "--no-abbrev", "-r"],
         capture_output=True,
@@ -652,22 +643,35 @@ def test_calibration_against_pyyaml_over_vault_history() -> None:
                 blobs.setdefault(parts[3].decode(), log[i + 1].decode("utf-8", "surrogateescape"))
     assert len(blobs) >= 4192
     batch = subprocess.run(
-        ["git", "-C", str(vault), "cat-file", "--batch"],
-        input="".join(f"{b}\n" for b in blobs).encode(),
-        capture_output=True,
-        check=True,
+        ["git", "-C", str(vault), "cat-file", "--batch"], input="".join(f"{b}\n" for b in blobs).encode(), capture_output=True, check=True
     ).stdout
-    pos, fp, fn, flagged = 0, [], [], 0
-    for oid, path in blobs.items():
+    raws, pos = [], 0
+    for _ in blobs:
         end = batch.index(b"\n", pos)
         size = int(batch[pos:end].split()[2])
-        raw = batch[end + 1 : end + 1 + size]
+        raws.append(batch[end + 1 : end + 1 + size])
         pos = end + 2 + size
-        ours, theirs = bool(fc.check_bytes(raw)), oracle(raw)
-        flagged += ours
-        if ours and not theirs:
+
+    def frontmatter(raw: bytes):
+        try:
+            text = raw.decode("utf-8").lstrip("\ufeff").replace("\r\n", "\n").replace("\r", "\n")
+        except UnicodeDecodeError:
+            return False
+        m = re.match(r"---[ \t]*\n", text)
+        if not m:
+            return None
+        c = re.search(r"\n---[ \t]*(?:\n|$)", text[m.end() - 1 :])
+        return False if not c else text[m.end() : m.end() - 1 + c.start() + 1]
+
+    valid = _jsyaml_verdicts([frontmatter(r) for r in raws])
+    fp, fn, flagged = [], [], 0
+    for (oid, path), raw, ok in zip(blobs.items(), raws, valid):
+        issues = fc.check_bytes(raw)
+        flagged += bool(issues)
+        by_design = any("stray double quote" in i["issue"] for i in issues)
+        if issues and ok and not by_design:
             fp.append(path)
-        elif theirs and not ours:
+        elif not issues and not ok:
             fn.append(path)
     assert (fp, fn) == ([], []), (fp[:5], fn[:5])
     assert flagged >= 39
@@ -699,7 +703,7 @@ def test_zsh_lines_never_execute_page_text(box: Box, tmp_path: Path) -> None:
     out = _login(box, "setopt prompt_subst")
     assert not pwned.exists(), "page text was executed at login"
     assert "$(touch" in out and "%F{blue}" in out  # printed as text, not expanded
-    assert "?[2J" in out and "\x1b[2J" not in out  # the page's escape byte is neutralised
+    assert "\\x1b[2J" in out and "\x1b[2J" not in out  # stored escaped by the checker, never raw
 
 
 # --- vault-sync hardening (Fable validation 2026-12-02) -----------------------------------------
@@ -750,7 +754,8 @@ def test_live_lock_skips(sync: Sync) -> None:
     try:
         lock = sync.state / ".vault-sync.lock"
         lock.mkdir()
-        (lock / "pid").write_text(f"{holder.pid}\n")
+        start = subprocess.run(["ps", "-o", "lstart=", "-p", str(holder.pid)], capture_output=True, text=True).stdout.strip()
+        (lock / "pid").write_text(f"{holder.pid} {start}\n")
         result = sync.run()
         assert result.returncode == 0
         assert f"another vault-sync is running (pid {holder.pid})" in result.stdout
@@ -795,3 +800,94 @@ def test_zsh_garbage_heartbeat_and_warning(box: Box) -> None:
     assert "no completed check yet" in _login(box)
     (box.state / ".frontmatter-warning").write_text("page-count-drop-1-from-11 2026-12-02T00:00:00\n")
     assert "warning: page-count-drop-1-from-11" in _login(box)
+
+
+# --- the smaller findings of the second Fable run ------------------------------------------------
+
+
+@pytest.mark.parametrize(
+    ("setup", "expected"),
+    [("unset", "cannot verify: OBSIDIAN_WIKI_REPO is not set"), ("bogus", "cannot verify: OBSIDIAN_WIKI_REPO is not a git checkout")],
+)
+def test_install_check_cannot_pass_on_nothing(box: Box, tmp_path: Path, setup: str, expected: str) -> None:
+    env = {"OBSIDIAN_WIKI_REPO": ""} if setup == "unset" else {"OBSIDIAN_WIKI_REPO": str(tmp_path / "nowhere")}
+    box.check(**env)
+    assert expected in (box.state_file("install-stale") or "")
+
+
+def test_install_check_compares_the_running_vault_sync(box: Box, tmp_path: Path) -> None:
+    (box.fw / "scripts" / "vault-sync").write_text("# framework copy\n")
+    _git(box.fw, "add", "scripts/vault-sync")
+    _git(box.fw, "commit", "-q", "-m", "vault-sync")
+    running = tmp_path / "vault-sync"
+    running.write_text("# a hand-edited copy\n")
+    box.check(VAULT_SYNC_SELF=str(running))
+    assert "vault-sync" in (box.state_file("install-stale") or "")
+    running.write_text("# framework copy\n")
+    box.check(VAULT_SYNC_SELF=str(running))
+    assert box.state_file("install-stale") is None
+
+
+def test_control_bytes_are_stored_escaped(box: Box) -> None:
+    _commit(box.vault, "esc\x1b[2J\x07.md", DROPPED)
+    box.check()
+    stored = box.state_file("malformed") or ""
+    assert "esc\\x1b[2J\\x07.md: sources:" in stored
+    assert "\x1b" not in stored and "\x07" not in stored
+
+
+def test_backstop_honours_the_notifier_seam(box: Box, tmp_path: Path) -> None:
+    log = tmp_path / "seam"
+    stub = tmp_path / "osa-seam"
+    stub.write_text(f'#!/bin/bash\necho called >> "{log}"\n')
+    stub.chmod(0o755)
+    _commit(box.vault, "b.md", DROPPED)
+    box.check(VAULT_SYNC_OSASCRIPT=str(stub), PATH=os.environ["PATH"])
+    assert log.exists() and box.notifications() == []
+
+
+@needs_vault_sync
+def test_a_reused_pid_does_not_keep_a_dead_lock(sync: Sync) -> None:
+    holder = subprocess.Popen(["bash", "-c", "exec -a vault-sync-holder sleep 30"])
+    try:
+        lock = sync.state / ".vault-sync.lock"
+        lock.mkdir()
+        (lock / "pid").write_text(f"{holder.pid} Mon Jan  1 00:00:00 2001\n")  # same pid, other start
+        result = sync.run()
+        assert "reclaimed a stale lock" in result.stdout
+        assert result.returncode == 0
+    finally:
+        holder.kill()
+
+
+@needs_vault_sync
+def test_sigpipe_on_stdout_does_not_skip_the_checks(sync: Sync) -> None:
+    env = {
+        **os.environ, **GIT_ENV,
+        "VAULT_SYNC_CONFIG": str(sync.config), "VAULT_SYNC_KEY": str(sync.key), "VAULT_SYNC_STATE_DIR": str(sync.state),
+        "VAULT_HOOKS_DIR": str(sync.hooks), "VAULT_SYNC_QUIET": "1", "VAULT_SYNC_FETCH_ATTEMPTS": "1",
+    }
+    env.pop("GIT_CONFIG_GLOBAL")
+    subprocess.run(["bash", "-c", f'bash "{VAULT_SYNC}" | head -c 1 > /dev/null'], env=env, timeout=120)
+    assert sync.state_file(".frontmatter-last-checked") is not None
+    assert not (sync.state / ".vault-sync.lock").exists()
+
+
+@needs_vault_sync
+@pytest.mark.parametrize("value", ["0", "", "abc"])
+def test_a_zero_or_bad_timeout_falls_back_to_the_default(value: str) -> None:
+    source = VAULT_SYNC.read_text()
+    start = source.index('case "$CHECK_TIMEOUT" in')
+    lines = source[start : source.index("\n", source.index('case "$NET_TIMEOUT" in')) + 1]
+    out = subprocess.run(
+        ["bash", "-c", f'CHECK_TIMEOUT="{value}"; NET_TIMEOUT="{value}"\n{lines}\necho "$CHECK_TIMEOUT $NET_TIMEOUT"'],
+        capture_output=True, text=True, check=True,
+    ).stdout.strip()
+    assert out == "60 300"
+
+
+def test_backstop_counts_and_checks_other_markdown_extensions(box: Box) -> None:
+    _commit(box.vault, "UP.MD", DROPPED)
+    box.check()
+    assert "UP.MD: sources:" in (box.state_file("malformed") or "")
+    assert box.state_file("unchecked") is None, "the page count must agree on .MD pages"

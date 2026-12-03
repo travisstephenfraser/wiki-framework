@@ -30,7 +30,12 @@
     _fm_say yellow "warning: $(<$d/.frontmatter-warning)"
   fi
   if [[ -s $d/.frontmatter-install-stale ]]; then
-    _fm_say yellow "installer not re-run after a framework update (stale: $(<$d/.frontmatter-install-stale)); run scripts/install-vault-hooks.sh"
+    local inst="$(<$d/.frontmatter-install-stale)"
+    if [[ $inst == cannot\ verify:* ]]; then
+      _fm_say yellow "install check: $inst"
+    else
+      _fm_say yellow "installed copies differ from the framework ($inst); run scripts/install-vault-hooks.sh"
+    fi
   fi
   unfunction _fm_say
 }

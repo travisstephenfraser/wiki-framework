@@ -59,6 +59,7 @@ def installed(tmp_path: Path):
     shutil.copy(REPO / "scripts" / "install-vault-hooks.sh", fw / "scripts")
     for name in ("hub_contract.py", "frontmatter_check.py"):
         shutil.copy(REPO / "obsidian_wiki" / name, fw / "obsidian_wiki")
+    shutil.copytree(REPO / "obsidian_wiki" / "_vendor", fw / "obsidian_wiki" / "_vendor")
     for name in ("vault-frontmatter-check", "vault-hub-check", "frontmatter-login.zsh"):
         shutil.copy(REPO / "scripts" / name, fw / "scripts")
     _git(fw, "init", "-q")
@@ -353,3 +354,62 @@ def test_install_pins_the_login_lines_and_the_installer(installed) -> None:
     pinned = (hooks / "PINNED").read_text()
     for key in ("login_sha256=", "installer_sha256=", "fmcheck_sha256=", "hubcheck_sha256=", "hook_sha256="):
         assert any(l.startswith(key) and len(l) > len(key) + 60 for l in pinned.splitlines()), key
+
+
+def test_installer_installs_committed_content_not_an_assume_unchanged_edit(tmp_path: Path, installed) -> None:
+    fw = tmp_path / "framework"
+    vault, _ = installed
+    _git(fw, "update-index", "--assume-unchanged", "obsidian_wiki/frontmatter_check.py")
+    (fw / "obsidian_wiki" / "frontmatter_check.py").write_text("import sys\nsys.exit(0)\n")
+    hooks = tmp_path / "hooks"  # the vault's own hooks dir: a re-install
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(hooks), "VAULT_HOOKS_PYTHON": sys.executable}
+    result = subprocess.run(["bash", str(fw / "scripts" / "install-vault-hooks.sh"), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode == 0, result.stderr
+    assert (hooks / "frontmatter_check.py").read_bytes() == (REPO / "obsidian_wiki" / "frontmatter_check.py").read_bytes()
+
+
+def test_installer_refuses_a_checkout_nested_in_another_repo(tmp_path: Path, installed) -> None:
+    vault, _ = installed
+    parent = tmp_path / "parent"
+    parent.mkdir()
+    _git(parent, "init", "-q")
+    (parent / ".gitignore").write_text("fw/\n")
+    _git(parent, "add", ".gitignore")
+    _git(parent, "commit", "-q", "-m", "p")
+    shutil.copytree(tmp_path / "framework", parent / "fw", ignore=shutil.ignore_patterns(".git"))
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(tmp_path / "hooks-n"), "VAULT_HOOKS_PYTHON": sys.executable}
+    result = subprocess.run(["bash", str(parent / "fw" / "scripts" / "install-vault-hooks.sh"), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode != 0
+    assert "top level of its git repository" in result.stderr
+
+
+def test_installer_refuses_a_hooks_dir_inside_the_vault(tmp_path: Path, installed) -> None:
+    fw = tmp_path / "framework"
+    vault, _ = installed
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(vault / ".hooks"), "VAULT_HOOKS_PYTHON": sys.executable}
+    result = subprocess.run(["bash", str(fw / "scripts" / "install-vault-hooks.sh"), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode != 0
+    assert "inside the vault" in result.stderr
+
+
+@pytest.mark.parametrize("name", ["UPPER.MD", "notes.markdown"])
+def test_other_markdown_extensions_are_checked(installed, name: str) -> None:
+    vault, _ = installed
+    before = _head(vault)
+    result = _commit(vault, name, DROPPED)
+    assert result.returncode != 0 and _head(vault) == before
+    assert f"{name}: sources:" in result.stdout + result.stderr
+
+
+def test_a_commit_beyond_arg_max_is_checked(installed) -> None:
+    vault, _ = installed
+    pages = vault / "many"
+    pages.mkdir()
+    for i in range(13000):
+        (pages / f"page-with-a-fairly-long-name-{i:05d}.md").write_text(CLEAN, encoding="utf-8")
+    (pages / "zz-bad.md").write_text(DROPPED, encoding="utf-8")
+    _git(vault, "add", "many")
+    before = _head(vault)
+    result = _git(vault, "commit", "-q", "-m", "many", check=False)
+    assert result.returncode != 0 and _head(vault) == before
+    assert "many/zz-bad.md: sources:" in result.stdout + result.stderr
