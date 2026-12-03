@@ -19,7 +19,10 @@ from pathlib import Path
 import pytest
 
 REPO = Path(__file__).resolve().parents[1]
-VAULT_SYNC = Path(os.environ.get("VAULT_SYNC_UNDER_TEST", str(Path.home() / "bin" / "vault-sync")))
+# The vendored copy (scripts/vault-sync) is what CI tests; ~/bin/vault-sync is the deployed copy and
+# must stay byte-identical to it (tripwire below, local only).
+VAULT_SYNC = Path(os.environ.get("VAULT_SYNC_UNDER_TEST", str(REPO / "scripts" / "vault-sync")))
+DEPLOYED_VAULT_SYNC = Path.home() / "bin" / "vault-sync"
 
 pytestmark = pytest.mark.skipif(
     not all(shutil.which(t) for t in ("bash", "git", "perl")),
@@ -240,47 +243,103 @@ def test_page_text_never_reaches_osascript(box: Box) -> None:
     assert hostile in (box.state_file("malformed") or "")
 
 
-@pytest.mark.parametrize(
-    ("tamper", "reason"),
-    [
-        ("checker", "checker-sha256-mismatch"),
-        ("hook", "hook-sha256-mismatch"),
-        ("unarm", "hook-not-armed"),
-        ("python", "checker-exit-"),
-        ("drop", "page-count-drop-2-from-1000"),
-    ],
-)
-def test_could_not_run_is_reported_and_keeps_the_malformed_warning(
-    box: Box, tamper: str, reason: str
-) -> None:
+@pytest.mark.parametrize(("tamper", "reason"), [("checker", "checker-sha256-mismatch"), ("python", "checker-exit-")])
+def test_untrusted_checker_is_unchecked_and_keeps_the_malformed_warning(box: Box, tamper: str, reason: str) -> None:
     _commit(box.vault, "b.md", DROPPED)
     box.check()
     assert box.state_file("malformed") is not None
-    _commit(box.vault, "b.md", CLEAN)  # fixed, but the next check cannot run
+    _commit(box.vault, "b.md", CLEAN)  # fixed, but the checker cannot be trusted
     if tamper == "checker":
         (box.hooks / "frontmatter_check.py").write_text("# tampered\n")
-    elif tamper == "hook":
-        (box.hooks / "pre-commit").write_text("#!/bin/bash\nexit 0\n")
-    elif tamper == "unarm":
-        _git(box.vault, "config", "--unset", "core.hooksPath")
-    elif tamper == "python":
+    else:
         pinned = box.hooks / "PINNED"
         pinned.write_text(
-            "".join(
-                "python=/nonexistent/python3\n" if l.startswith("python=") else l
-                for l in pinned.read_text().splitlines(True)
-            )
-        )
-    elif tamper == "drop":
-        (box.state / ".frontmatter-last-checked").write_text(
-            "2026-12-01T00:00:00 abc 1000\n"
+            "".join("python=/nonexistent/python3\n" if l.startswith("python=") else l for l in pinned.read_text().splitlines(True))
         )
     result = box.check()
     assert result.returncode == 0
     assert reason in (box.state_file("unchecked") or "")
-    assert box.state_file("malformed") is not None, (
-        "an unchecked run must not clear the warning"
-    )
+    assert box.state_file("malformed") is not None, "an unchecked run must not clear the warning"
+
+
+@pytest.mark.parametrize(
+    ("tamper", "reason"),
+    [("hook", "hook-sha256-mismatch"), ("unarm", "hook-not-armed"), ("login", "login-sha256-mismatch")],
+)
+def test_hook_or_login_problems_are_reported_beside_a_completed_scan(box: Box, tamper: str, reason: str) -> None:
+    if tamper == "hook":
+        (box.hooks / "pre-commit").write_text("#!/bin/bash\nexit 0\n")
+    elif tamper == "unarm":
+        _git(box.vault, "config", "--unset", "core.hooksPath")
+    else:
+        (box.hooks / "frontmatter-login.zsh").write_text("")
+    _commit(box.vault, "b.md", DROPPED)
+    box.check()
+    assert reason in (box.state_file("unchecked") or "")
+    assert "b.md: sources:" in (box.state_file("malformed") or ""), "the page must still be named"
+    _commit(box.vault, "b.md", CLEAN)
+    box.check()
+    assert box.state_file("malformed") is None, "a completed scan clears the red line"
+    assert reason in (box.state_file("unchecked") or ""), "the problem stays reported"
+
+
+def test_a_side_branch_never_clears_main(box: Box) -> None:
+    _commit(box.vault, "b.md", DROPPED)
+    box.check()
+    _git(box.vault, "checkout", "-q", "-b", "side", "HEAD~1")  # clean branch checked out
+    box.check()
+    assert "b.md: sources:" in (box.state_file("malformed") or "")
+    _git(box.vault, "checkout", "-q", "--detach", "side")
+    box.check()
+    assert box.state_file("malformed") is not None
+
+
+def test_count_drop_is_a_warning_and_a_later_bad_page_is_named(box: Box) -> None:
+    for k in range(10):
+        _commit(box.vault, f"p{k}.md", CLEAN)
+    box.check()
+    for k in range(10):
+        _git(box.vault, "rm", "-q", f"p{k}.md")
+    _git(box.vault, "commit", "-q", "--no-verify", "-m", "prune")
+    box.check()
+    assert "page-count-drop-1-from-11" in (box.state_file("warning") or "")
+    assert box.state_file("unchecked") is None
+    _commit(box.vault, "b.md", DROPPED)
+    box.check()
+    assert "b.md: sources:" in (box.state_file("malformed") or "")
+    assert box.state_file("warning") is None, "the drop does not latch"
+
+
+def test_unwritable_state_dir_exits_non_zero(box: Box) -> None:
+    _commit(box.vault, "b.md", DROPPED)
+    box.state.chmod(0o500)
+    try:
+        result = box.check()
+    finally:
+        box.state.chmod(0o700)
+    assert result.returncode == 4
+    assert "state-write-failed" in result.stdout + result.stderr
+
+
+def test_failed_notification_is_retried(box: Box) -> None:
+    (box.stub / "osascript").write_text("#!/bin/bash\nexit 1\n")
+    _commit(box.vault, "b.md", DROPPED)
+    box.check()
+    assert box.state_file("notified") is None, "an undelivered notification is not recorded"
+    (box.stub / "osascript").write_text(f'#!/bin/bash\necho x >> "{box.notified}"\n')
+    box.check()
+    assert len(box.notifications()) == 1
+
+
+def test_install_stale_covers_every_pinned_file(box: Box) -> None:
+    box.check(OBSIDIAN_WIKI_REPO=str(box.fw))
+    assert box.state_file("install-stale") is None
+    (box.fw / "obsidian_wiki" / "hub_contract.py").write_text("# newer\n")
+    (box.fw / "scripts" / "frontmatter-login.zsh").write_text("# newer\n")
+    _git(box.fw, "commit", "-q", "-am", "newer")
+    box.check(OBSIDIAN_WIKI_REPO=str(box.fw))
+    stale = box.state_file("install-stale") or ""
+    assert "hub_contract.py" in stale and "frontmatter-login.zsh" in stale
 
 
 def test_no_head_is_unchecked(tmp_path: Path) -> None:
@@ -295,7 +354,7 @@ def test_no_head_is_unchecked(tmp_path: Path) -> None:
         capture_output=True,
         text=True,
     )
-    assert "no-HEAD" in (b.state_file("unchecked") or "")
+    assert "no-main-branch" in (b.state_file("unchecked") or "")
 
 
 @pytest.mark.parametrize(
@@ -363,8 +422,15 @@ def test_zsh_lines_for_each_state(box: Box) -> None:
 
 needs_vault_sync = pytest.mark.skipif(
     not VAULT_SYNC.exists() or "VAULT_SYNC_STATE_DIR" not in VAULT_SYNC.read_text(),
-    reason="needs ~/bin/vault-sync with test seams (local only)",
+    reason="vault-sync under test is missing or has no test seams",
 )
+
+
+@pytest.mark.skipif(not DEPLOYED_VAULT_SYNC.exists(), reason="no deployed ~/bin/vault-sync on this machine")
+def test_deployed_vault_sync_is_the_vendored_copy() -> None:
+    assert DEPLOYED_VAULT_SYNC.read_bytes() == (REPO / "scripts" / "vault-sync").read_bytes(), (
+        "~/bin/vault-sync differs from scripts/vault-sync: copy the reviewed one into place"
+    )
 
 
 class Sync:
@@ -511,7 +577,7 @@ def test_vault_sync_notify_passes_text_as_data(tmp_path: Path) -> None:
     stub.chmod(0o755)
     payload = 'x" & (do shell script "touch PWNED") & "'
     subprocess.run(
-        ["bash", "-c", f'QUIET=0\n{func}\nnotify "title" "$1"', "_", payload],
+        ["bash", "-c", f'QUIET=0\nOSASCRIPT=osascript\n{func}\nnotify "title" "$1"', "_", payload],
         env={**os.environ, "PATH": f"{tmp_path}:{os.environ['PATH']}"},
         check=True,
     )
@@ -613,6 +679,7 @@ def test_calibration_against_pyyaml_over_vault_history() -> None:
             capture_output=True,
             text=True,
         )
+        assert result.returncode in (0, 3), result.stderr  # exit 2 (could not run) is never "no issues"
         return {line.split(":", 1)[0] for line in result.stdout.splitlines()}
 
     assert tree_issues("21a50c8") == {"projects/rubrica/rubrica-engineering.md", "skills/multi-agent-review-pattern.md"}
@@ -633,3 +700,98 @@ def test_zsh_lines_never_execute_page_text(box: Box, tmp_path: Path) -> None:
     assert not pwned.exists(), "page text was executed at login"
     assert "$(touch" in out and "%F{blue}" in out  # printed as text, not expanded
     assert "?[2J" in out and "\x1b[2J" not in out  # the page's escape byte is neutralised
+
+
+# --- vault-sync hardening (Fable validation 2026-12-02) -----------------------------------------
+
+
+@needs_vault_sync
+def test_sync_refuses_to_conclude_an_in_progress_merge(sync: Sync) -> None:
+    _commit(sync.writer, "a.md", CLEAN.replace("# A", "# A from writer"), verify=True)
+    _git(sync.writer, "push", "-q", "origin", "main")
+    _commit(sync.laptop, "a.md", CLEAN.replace("# A", "# A from laptop"), verify=True)
+    _git(sync.laptop, "fetch", "-q", "origin")
+    _git(sync.laptop, "merge", "-q", "origin/main", check=False)  # conflicts: MERGE_HEAD, UU a.md
+    origin_before = _git(sync.origin, "rev-parse", "main").stdout
+    head_before = _git(sync.laptop, "rev-parse", "HEAD").stdout
+    result = sync.run()
+    assert result.returncode == 1
+    assert "in progress" in result.stdout
+    assert _git(sync.origin, "rev-parse", "main").stdout == origin_before, "nothing may be pushed"
+    assert _git(sync.laptop, "rev-parse", "HEAD").stdout == head_before, "nothing may be committed"
+    assert sync.state_file(".vault-sync-failures") == "1\n"
+
+
+@needs_vault_sync
+def test_auto_commit_of_a_bad_page_fails_and_loses_nothing(sync: Sync) -> None:
+    _write(sync.laptop, "b.md", DROPPED)
+    head_before = _git(sync.laptop, "rev-parse", "HEAD").stdout
+    result = sync.run()
+    assert result.returncode == 1
+    assert "b.md: sources:" in result.stdout + result.stderr
+    assert _git(sync.laptop, "rev-parse", "HEAD").stdout == head_before
+    assert (sync.laptop / "b.md").read_text() == DROPPED
+
+
+@needs_vault_sync
+def test_stale_lock_with_a_dead_owner_is_reclaimed(sync: Sync) -> None:
+    lock = sync.state / ".vault-sync.lock"
+    lock.mkdir()
+    (lock / "pid").write_text("999999\n")  # no such process
+    result = sync.run()
+    assert result.returncode == 0, result.stdout
+    assert "reclaimed a stale lock" in result.stdout
+    assert sync.state_file(".frontmatter-last-checked") is not None
+
+
+@needs_vault_sync
+def test_live_lock_skips(sync: Sync) -> None:
+    holder = subprocess.Popen(["bash", "-c", "exec -a vault-sync-holder sleep 30"])
+    try:
+        lock = sync.state / ".vault-sync.lock"
+        lock.mkdir()
+        (lock / "pid").write_text(f"{holder.pid}\n")
+        result = sync.run()
+        assert result.returncode == 0
+        assert f"another vault-sync is running (pid {holder.pid})" in result.stdout
+    finally:
+        holder.kill()
+
+
+@needs_vault_sync
+def test_unwritable_state_dir_fails_loudly(sync: Sync, tmp_path: Path) -> None:
+    stub = tmp_path / "stubbin"
+    stub.mkdir()
+    log = tmp_path / "notified"
+    (stub / "osascript").write_text(f'#!/bin/bash\nprintf "%s\\n" "$@" >> "{log}"\n')
+    (stub / "osascript").chmod(0o755)
+    sync.state.chmod(0o500)
+    try:
+        result = sync.run(VAULT_SYNC_QUIET="0", VAULT_SYNC_OSASCRIPT=str(stub / "osascript"))
+    finally:
+        sync.state.chmod(0o700)
+    assert result.returncode == 1
+    assert "cannot create the lock" in result.stdout
+    assert log.exists() and "cannot write its state dir" in log.read_text()
+
+
+@needs_vault_sync
+def test_a_hung_fetch_is_bounded(sync: Sync) -> None:
+    _git(sync.laptop, "remote", "set-url", "origin", "ext::sleep 30")
+    started = time.time()
+    result = sync.run(VAULT_SYNC_NET_TIMEOUT="2", GIT_CONFIG_PARAMETERS="'protocol.ext.allow=always'")
+    assert result.returncode == 1
+    assert time.time() - started < 20
+    assert "git fetch failed" in result.stdout
+    assert sync.state_file(".frontmatter-last-checked") is not None, "the checks still ran"
+
+
+@pytest.mark.skipif(shutil.which("zsh") is None, reason="needs zsh")
+def test_zsh_garbage_heartbeat_and_warning(box: Box) -> None:
+    box.check()
+    (box.state / ".frontmatter-last-checked").write_text("garbage\n")
+    assert "no completed check yet" in _login(box)
+    (box.state / ".frontmatter-last-checked").write_text("")
+    assert "no completed check yet" in _login(box)
+    (box.state / ".frontmatter-warning").write_text("page-count-drop-1-from-11 2026-12-02T00:00:00\n")
+    assert "warning: page-count-drop-1-from-11" in _login(box)

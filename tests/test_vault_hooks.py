@@ -309,3 +309,47 @@ def test_plain_value_colon_is_refused(installed) -> None:
     before = _head(vault)
     result = _commit(vault, "s.md", "---\ntitle: S\nsummary: every scale: thesis\n---\n")
     _blocked(vault, before, result, "s.md: summary:")
+
+
+def test_checker_exit_2_blocks_the_commit(installed) -> None:
+    vault, hooks = installed
+    checker = hooks / "frontmatter_check.py"
+    checker.write_text("import sys\nsys.exit(2)\n")
+    sha = subprocess.run(["shasum", "-a", "256", str(checker)], capture_output=True, text=True).stdout.split()[0]
+    pinned = hooks / "PINNED"
+    pinned.write_text("".join(f"fm_sha256={sha}\n" if l.startswith("fm_sha256=") else l for l in pinned.read_text().splitlines(True)))
+    before = _head(vault)
+    result = _commit(vault, "c.md", CLEAN)
+    assert result.returncode != 0
+    assert _head(vault) == before
+    assert "could not run (exit 2)" in result.stdout + result.stderr
+
+
+def test_installer_refuses_its_own_uncommitted_edit(tmp_path: Path, installed) -> None:
+    fw = tmp_path / "framework"
+    vault, _ = installed
+    installer = fw / "scripts" / "install-vault-hooks.sh"
+    installer.write_text(installer.read_text().replace("set -u\nDIR=", "set -u\nexit 0\nDIR=", 1))
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(tmp_path / "hooks2"), "VAULT_HOOKS_PYTHON": sys.executable}
+    result = subprocess.run(["bash", str(installer), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode != 0
+    assert "install-vault-hooks.sh has uncommitted changes" in result.stderr
+
+
+def test_installer_refuses_a_non_git_checkout(tmp_path: Path, installed) -> None:
+    vault, _ = installed
+    loose = tmp_path / "loose"
+    shutil.copytree(tmp_path / "framework", loose, ignore=shutil.ignore_patterns(".git"))
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(tmp_path / "hooks3"), "VAULT_HOOKS_PYTHON": sys.executable,
+           "GIT_CEILING_DIRECTORIES": str(tmp_path)}
+    result = subprocess.run(["bash", str(loose / "scripts" / "install-vault-hooks.sh"), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode != 0
+    assert "not a git checkout" in result.stderr
+    assert not (tmp_path / "hooks3" / "PINNED").exists()
+
+
+def test_install_pins_the_login_lines_and_the_installer(installed) -> None:
+    _, hooks = installed
+    pinned = (hooks / "PINNED").read_text()
+    for key in ("login_sha256=", "installer_sha256=", "fmcheck_sha256=", "hubcheck_sha256=", "hook_sha256="):
+        assert any(l.startswith(key) and len(l) > len(key) + 60 for l in pinned.splitlines()), key

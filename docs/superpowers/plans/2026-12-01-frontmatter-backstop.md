@@ -260,3 +260,21 @@ on transition only (refined: fixed text, no page content). 4. Phase 3 later.
 | Devbox uses bash, no osascript, outdated hook (rollout; skeptic confirmed bash) | Phase 2 in `.bashrc`, no-op notifier; reinstall hook now |
 | Untraced calibration figure (mechanism, reliability) | Committed opt-in harness with stated meaning |
 | Hook-armed and stale-install visibility (blind) | Hook-armed unchecked reason; stale-install line |
+
+## v3: hardening after the Fable 5.2 zero-context validation (2026-12-02)
+
+A second, independent validation (all arms Fable 5.2, no build context, an outside-cases arm that
+wrote 45 scenarios before reading the tests, a lead that verified every claim on the deployed copy)
+returned "yes, with conditions": the historic shapes and the sync routes worked, but six paths left
+`main` broken with a quiet login. Each is fixed with a test that failed first:
+
+| Finding | Fix |
+|---|---|
+| L13: vault-sync auto-committed an in-progress merge (conflict markers pushed) | refuse while MERGE_HEAD, CHERRY_PICK_HEAD, REVERT_HEAD or a rebase dir exists, or paths are unmerged; checker flags conflict markers |
+| L6: a side branch or detached HEAD cleared the red line | the backstop checks `refs/heads/main`, never HEAD |
+| L12: the page-count floor latched, hiding a later bad page | a drop is a one-run warning beside a completed scan |
+| L10/L14: unwritable state dir, stale lock, unbounded fetch/push were silent | failed state writes exit 4; the lock holds its owner's pid and is reclaimed when the owner is dead; lock creation failure notifies and exits 1; fetch and push run under the process-group timeout |
+| L4: the installer pinned its own uncommitted hook edit; non-git checkout passed | the installer refuses its own uncommitted edits and any non-git checkout |
+| L8: stale-install covered one file; login lines unpinned; garbage heartbeat silent | every pinned file is compared with the framework; `login_sha256` and `installer_sha256` pinned and verified (the zshrc block verifies the login lines before sourcing them); a heartbeat counts only in its exact shape |
+| L11: 18 of 31 parser-rejected shapes passed | a structural YAML-subset pass (indentation, block scalars, multi-line quoted values, flow maps, quoted keys, tabs, reserved characters); 0 false positives over the 4,192-blob history, 31/31 on the reviewer's corpus |
+| L5, L7, L9, L15, L16 (should-fix) | lenient opener and bare CR; hook problems reported beside a completed scan; file-mode self-test and explicit symlink-only pass; older zsh lines print state text raw; vault-sync vendored as `scripts/vault-sync` so CI runs its tests, with a local tripwire that the deployed copy is identical |

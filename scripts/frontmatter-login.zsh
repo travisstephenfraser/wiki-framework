@@ -18,13 +18,19 @@
   if [[ -s $d/.frontmatter-unchecked ]]; then
     _fm_say yellow "last check could not run ($(<$d/.frontmatter-unchecked))"
   fi
-  if [[ ! -e $d/.frontmatter-last-checked ]]; then
+  local hb=""
+  [[ -r $d/.frontmatter-last-checked ]] && hb=$(<$d/.frontmatter-last-checked)
+  # A heartbeat counts only in the exact shape the backstop writes: "<stamp> <40-hex sha> <N>".
+  if [[ ! $hb =~ '^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:+-]+ [0-9a-f]{40} [0-9]+$' ]]; then
     _fm_say yellow "no completed check yet"
   elif [[ -n $(find $d/.frontmatter-last-checked -mmin +2880 2>/dev/null) ]]; then
     _fm_say yellow "no completed check since $(cut -d' ' -f1 $d/.frontmatter-last-checked)"
   fi
+  if [[ -s $d/.frontmatter-warning ]]; then
+    _fm_say yellow "warning: $(<$d/.frontmatter-warning)"
+  fi
   if [[ -s $d/.frontmatter-install-stale ]]; then
-    _fm_say yellow "installer not re-run after a framework update (pinned/framework: $(<$d/.frontmatter-install-stale)); run scripts/install-vault-hooks.sh"
+    _fm_say yellow "installer not re-run after a framework update (stale: $(<$d/.frontmatter-install-stale)); run scripts/install-vault-hooks.sh"
   fi
   unfunction _fm_say
 }

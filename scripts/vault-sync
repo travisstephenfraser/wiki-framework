@@ -1,0 +1,245 @@
+#!/bin/bash
+# vault-sync — keep the laptop wiki-vault checkout current with origin.
+#
+#   fetch → (auto-commit dirty tree) → ff / rebase onto origin/main → push
+#
+# Laptop counterpart of the devbox `~/bin/vault-pull`. Same pattern, different role:
+# the devbox only pulls; the laptop is a writer, so this one pushes too.
+#
+# - Own credential: ~/.ssh/id_vault_deploy_laptop, a passphrase-less GitHub deploy key
+#   registered write-scoped on wiki-vault ONLY. Pinned via GIT_SSH_COMMAND with -F /dev/null
+#   so ~/.ssh/config, the ssh-agent, and the account key are never consulted.
+# - Never force-pushes. A rejected push or a rebase conflict fails loudly and is retried
+#   next run; nothing local is ever discarded.
+# - Consecutive-failure counter in ~/bin/.vault-sync-failures (cleared on success),
+#   surfaced at zsh login and as a macOS notification. The counter is the deliverable;
+#   a log nobody reads is indistinguishable from silence.
+#
+# Schedule: launchd com.travis.vault-sync, 17:00 daily + at login (catches missed runs
+# after sleep/power-off). Safe to run by hand any time: `vault-sync`.
+#
+# Env: VAULT_SYNC_AUTOCOMMIT=0 to refuse (instead of commit) a dirty working tree.
+# Test seams: VAULT_SYNC_CONFIG, VAULT_SYNC_KEY, VAULT_SYNC_STATE_DIR, VAULT_HOOKS_DIR,
+# VAULT_SYNC_CHECK_TIMEOUT (seconds per post-sync check, default 60),
+# VAULT_SYNC_NET_TIMEOUT (seconds per fetch or push, default 300), VAULT_SYNC_OSASCRIPT.
+#
+# Post-sync checks (EXIT trap, every path, lock still held; never change the exit status or the
+# failure counter): vault-hub-check and vault-frontmatter-check, run from the hooks dir after their
+# sha is verified against PINNED, each under a hard alarm. A missing, unpinned, timed-out or failing
+# check writes its own `unchecked` state instead of being skipped.
+
+set -u
+export PATH=/opt/homebrew/bin:/usr/local/bin:/usr/bin:/bin
+
+CONFIG="${VAULT_SYNC_CONFIG:-$HOME/.obsidian-wiki/config}"
+KEY="${VAULT_SYNC_KEY:-$HOME/.ssh/id_vault_deploy_laptop}"
+STATE_DIR="${VAULT_SYNC_STATE_DIR:-$HOME/bin}"
+HOOKS_DIR="${VAULT_HOOKS_DIR:-$HOME/.config/vault-hooks}"
+CHECK_TIMEOUT="${VAULT_SYNC_CHECK_TIMEOUT:-60}"
+NET_TIMEOUT="${VAULT_SYNC_NET_TIMEOUT:-300}"
+VAULT=""
+FAIL_FILE="$STATE_DIR/.vault-sync-failures"
+LAST_OK="$STATE_DIR/.vault-sync-last-ok"
+LAST_ERR="$STATE_DIR/.vault-sync-lasterr"
+LOCK_DIR="$STATE_DIR/.vault-sync.lock"
+AUTOCOMMIT="${VAULT_SYNC_AUTOCOMMIT:-1}"
+FETCH_ATTEMPTS="${VAULT_SYNC_FETCH_ATTEMPTS:-5}"    # network may not be up yet at login
+FETCH_RETRY_SECS="${VAULT_SYNC_FETCH_RETRY_SECS:-60}"
+QUIET="${VAULT_SYNC_QUIET:-0}"                       # 1 = no macOS notification (tests)
+OSASCRIPT="${VAULT_SYNC_OSASCRIPT:-osascript}"       # test seam: PATH is reset below
+
+stamp() { date '+%Y-%m-%d %H:%M:%S'; }
+log()   { echo "[vault-sync $(stamp)] $*"; }
+
+notify() {  # best-effort; harmless if no GUI session. Text is passed as data (argv), never as code.
+  [ "$QUIET" = "1" ] && return 0
+  "$OSASCRIPT" -e 'on run argv' -e 'display notification (item 2 of argv) with title (item 1 of argv)' \
+    -e 'end run' "$1" "$2" >/dev/null 2>&1 || true
+}
+
+sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
+
+with_timeout() {  # <seconds> <cmd...>: own process group, killed whole on the alarm (exit 142)
+  perl -e '
+    my $t = shift @ARGV;
+    my $pid = fork() // exit 125;
+    if (!$pid) { setpgrp(0, 0); exec @ARGV or exit 127 }
+    $SIG{ALRM} = sub { kill "KILL", -$pid; waitpid($pid, 0); exit 142 };
+    alarm $t;
+    waitpid($pid, 0);
+    exit($? & 127 ? 128 + ($? & 127) : $? >> 8);
+  ' "$@"
+}
+
+run_check() {  # <label> <script> <PINNED key> <unchecked state file>
+  local label=$1 script="$HOOKS_DIR/$2" key=$3 uf="$STATE_DIR/$4" pin out rc reason last
+  pin=$(sed -n "s/^$key=//p" "$HOOKS_DIR/PINNED" 2>/dev/null)
+  if [ ! -x "$script" ]; then
+    reason=script-missing
+  elif [ -z "$pin" ] || [ "$pin" != "$(sha256 "$script")" ]; then
+    reason=script-sha256-mismatch
+  elif [ -z "$VAULT" ] || [ ! -d "$VAULT/.git" ]; then
+    reason=vault-unavailable
+  else
+    # Own process group, killed whole on the alarm: a hung grandchild (git, python) holding the
+    # output open must not outlive the timeout. Output goes to a file, not a pipe, for the same reason.
+    out="$STATE_DIR/.post-sync-$$.out"
+    VAULT_HOOKS_DIR="$HOOKS_DIR" VAULT_FM_STATE_DIR="$STATE_DIR" VAULT_HUB_STATE_DIR="$STATE_DIR" \
+      VAULT_SYNC_QUIET="$QUIET" OBSIDIAN_WIKI_REPO="${OBSIDIAN_WIKI_REPO:-}" \
+      with_timeout "$CHECK_TIMEOUT" "$script" "$VAULT" > "$out" 2>&1
+    rc=$?
+    if [ $rc -eq 0 ]; then
+      last=$(tail -1 "$out" 2>/dev/null)
+      rm -f "$out"
+      [ -n "$last" ] && log "$label: $last"
+      return 0
+    fi
+    rm -f "$out"
+    reason=$([ $rc -eq 142 ] && echo "timeout-${CHECK_TIMEOUT}s" || echo "exit-$rc")
+  fi
+  echo "$reason $(date '+%Y-%m-%dT%H:%M:%S%z')" > "$uf.tmp.$$" && mv -f "$uf.tmp.$$" "$uf"
+  log "$label: unchecked ($reason)"
+}
+
+post_sync() {  # EXIT trap: runs on every path once the lock is held; preserves the exit status
+  local status=$?
+  trap - EXIT
+  run_check "hub contract" vault-hub-check hubcheck_sha256 .hub-contract-unchecked
+  run_check "frontmatter" vault-frontmatter-check fmcheck_sha256 .frontmatter-unchecked
+  rm -rf "$LOCK_DIR" 2>/dev/null
+  exit $status
+}
+
+fail() {
+  local n=0
+  [ -f "$FAIL_FILE" ] && n=$(cat "$FAIL_FILE" 2>/dev/null || echo 0)
+  n=$((n + 1))
+  echo "$n" > "$FAIL_FILE"
+  log "FAIL ($n consecutive): $*"
+  notify "vault-sync failed ($n)" "$*"
+  exit 1
+}
+
+errline() {  # most informative line of the last captured git stderr
+  grep -im1 -E 'fatal|denied|rejected|error|could not' "$LAST_ERR" 2>/dev/null || tail -1 "$LAST_ERR" 2>/dev/null
+}
+
+ok() {
+  rm -f "$FAIL_FILE"
+  date '+%Y-%m-%dT%H:%M:%S%z' > "$LAST_OK"
+  log "OK: $*"
+  exit 0
+}
+
+# ---- single-instance lock (RunAtLoad and the 17:00 fire can coincide) ---------------------
+# The lock holds its owner's pid. A lock whose owner is gone (kill -9, power loss) is reclaimed at
+# once; only a live vault-sync is a reason to skip. A lock that cannot be created at all (state
+# dir missing or unwritable) is a failure, surfaced by notification since no counter can be written.
+take_lock() { mkdir "$LOCK_DIR" 2>/dev/null && echo $$ > "$LOCK_DIR/pid"; }
+if ! take_lock; then
+  if [ -d "$LOCK_DIR" ]; then
+    owner=$(cat "$LOCK_DIR/pid" 2>/dev/null)
+    if [ -n "$owner" ] && ps -p "$owner" -o command= 2>/dev/null | grep -q vault-sync; then
+      log "skip: another vault-sync is running (pid $owner)"
+      exit 0
+    fi
+    rm -rf "$LOCK_DIR" 2>/dev/null
+    log "reclaimed a stale lock (owner ${owner:-unknown} is gone)"
+  fi
+  if ! take_lock; then
+    log "FAIL: cannot create the lock in $STATE_DIR (missing or unwritable); no state can be written"
+    notify "vault-sync failed" "cannot write its state dir $STATE_DIR; nothing was synced or checked"
+    exit 1
+  fi
+fi
+trap post_sync EXIT
+# post_sync removes the lock dir; it now holds a pid file.
+
+# ---- preconditions ------------------------------------------------------------------------
+[ -r "$CONFIG" ] || fail "missing $CONFIG"
+# shellcheck disable=SC1090
+. "$CONFIG"
+VAULT="${OBSIDIAN_VAULT_PATH:-}"
+[ -n "$VAULT" ]        || fail "OBSIDIAN_VAULT_PATH not set in $CONFIG"
+[ -d "$VAULT/.git" ]   || fail "no git checkout at '$VAULT'"
+[ -r "$KEY" ]          || fail "deploy key missing: $KEY"
+
+export GIT_SSH_COMMAND="ssh -F /dev/null -i $KEY -o IdentitiesOnly=yes -o IdentityAgent=none -o BatchMode=yes -o StrictHostKeyChecking=accept-new -o ConnectTimeout=20"
+export GIT_TERMINAL_PROMPT=0
+
+cd "$VAULT" || fail "cd $VAULT"
+
+branch=$(git symbolic-ref --quiet --short HEAD) || fail "detached HEAD; refusing to sync"
+[ "$branch" = "main" ] || fail "on branch '$branch', not main; refusing to sync"
+
+# A merge, cherry-pick or revert in progress, or unmerged paths: auto-committing would conclude it
+# with whatever is in the index (conflict markers included). Nothing is touched; a human finishes it.
+for marker in MERGE_HEAD CHERRY_PICK_HEAD REVERT_HEAD rebase-merge rebase-apply; do
+  [ -e "$(git rev-parse --git-path "$marker")" ] \
+    && fail "a ${marker%_HEAD} is in progress in the vault; finish or abort it by hand (nothing committed)"
+done
+[ -z "$(git ls-files -u)" ] || fail "unmerged paths in the vault; resolve them by hand (nothing committed)"
+
+# an interactive session may be mid-commit; give it a minute rather than colliding
+waited=0
+while [ -e "$VAULT/.git/index.lock" ]; do
+  [ $waited -ge 60 ] && fail "index.lock held for 60s — another git process is active; skipped"
+  sleep 5; waited=$((waited + 5))
+done
+
+# ---- fetch (with retries for a cold network) ----------------------------------------------
+attempt=0
+until with_timeout "$NET_TIMEOUT" git fetch --quiet origin main 2>>"$LAST_ERR"; do
+  attempt=$((attempt + 1))
+  if [ $attempt -ge $FETCH_ATTEMPTS ]; then
+    fail "git fetch failed after $attempt attempts: $(errline)"
+  fi
+  log "fetch failed (attempt $attempt/$FETCH_ATTEMPTS), retrying in ${FETCH_RETRY_SECS}s"
+  sleep $FETCH_RETRY_SECS
+done
+rm -f "$LAST_ERR"
+
+# ---- auto-commit a dirty working tree -----------------------------------------------------
+did=()
+if [ -n "$(git status --porcelain)" ]; then
+  if [ "$AUTOCOMMIT" = "1" ]; then
+    git add -A \
+      && git commit --quiet -m "vault-sync: laptop auto-commit $(date '+%Y-%m-%d %H:%M')" \
+      || fail "auto-commit of dirty working tree failed (a pre-commit block, malformed frontmatter or a hub-contract violation, prints its reason just above in this log)"
+    did+=("auto-committed: $(git show --stat --oneline HEAD | tail -1 | sed 's/^ *//')")
+  else
+    fail "working tree dirty and VAULT_SYNC_AUTOCOMMIT=0; skipped"
+  fi
+fi
+
+# ---- integrate origin/main -----------------------------------------------------------------
+if git merge-base --is-ancestor origin/main HEAD; then
+  :  # up to date, or strictly ahead
+elif git merge-base --is-ancestor HEAD origin/main; then
+  n_in=$(git rev-list --count HEAD..origin/main)
+  git merge --ff-only --quiet origin/main || fail "ff-only merge failed unexpectedly"
+  did+=("fast-forwarded $n_in commit(s) from origin")
+else
+  # diverged: replay local commits on top of origin. History stays linear (repo rule).
+  before=$(git rev-parse --short HEAD)
+  if ! git rebase --quiet origin/main >/dev/null 2>&1; then
+    git rebase --abort >/dev/null 2>&1
+    fail "rebase onto origin/main conflicted; nothing changed locally. Resolve by hand — log.md / index.md / .manifest.json conflicts are append-vs-append: keep BOTH sides"
+  fi
+  did+=("rebased local commits onto origin/main (was $before)")
+fi
+
+# ---- push ------------------------------------------------------------------------------------
+ahead=$(git rev-list --count origin/main..HEAD)
+if [ "$ahead" -gt 0 ]; then
+  # plain push, never --force: if origin moved again in the last second this is rejected
+  # and simply retried next run.
+  with_timeout "$NET_TIMEOUT" git push --quiet origin main 2>>"$LAST_ERR" \
+    || fail "push of $ahead commit(s) rejected: $(errline)"
+  rm -f "$LAST_ERR"
+  did+=("pushed $ahead commit(s)")
+fi
+
+[ ${#did[@]} -eq 0 ] && did=("already in sync at $(git rev-parse --short HEAD)")
+summary=""; for d in "${did[@]}"; do summary="${summary:+$summary; }$d"; done
+ok "$summary"

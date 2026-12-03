@@ -27,9 +27,14 @@ PY=${VAULT_HOOKS_PYTHON:-$(command -v python3)}
 sha256() { if command -v sha256sum >/dev/null; then sha256sum "$1"; else shasum -a 256 "$1"; fi | cut -d' ' -f1; }
 
 git -C "$VAULT" rev-parse --git-dir >/dev/null
-for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py \
+# Install only reviewed, committed code. Outside a git checkout nothing can be shown committed, so
+# refuse rather than let `git status` fail into an empty (passing) answer.
+git -C "$HERE" rev-parse --verify --quiet HEAD >/dev/null \
+  || { echo "refusing: $HERE is not a git checkout with a commit; install only reviewed, committed code" >&2; exit 1; }
+for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py scripts/install-vault-hooks.sh \
          scripts/vault-frontmatter-check scripts/vault-hub-check scripts/frontmatter-login.zsh; do
-  if [ -n "$(git -C "$HERE" status --porcelain -- "$f")" ]; then
+  st=$(git -C "$HERE" status --porcelain -- "$f") || { echo "refusing: git status failed for $f" >&2; exit 1; }
+  if [ -n "$st" ]; then
     echo "refusing: $f has uncommitted changes; install only reviewed, committed code" >&2
     exit 1
   fi
@@ -132,8 +137,9 @@ esac
 HOOK
 chmod +x "$DEST/pre-commit"
 # PINNED last: the hook and the scripts it pins exist by now.
-printf 'sha256=%s\nfm_sha256=%s\nfmcheck_sha256=%s\nhubcheck_sha256=%s\nhook_sha256=%s\ncommit=%s\npython=%s\ninstalled=%s\n' \
+printf 'sha256=%s\nfm_sha256=%s\nfmcheck_sha256=%s\nhubcheck_sha256=%s\nhook_sha256=%s\nlogin_sha256=%s\ninstaller_sha256=%s\ncommit=%s\npython=%s\ninstalled=%s\n' \
   "$sha" "$fm_sha" "$(sha256 "$DEST/vault-frontmatter-check")" "$(sha256 "$DEST/vault-hub-check")" \
-  "$(sha256 "$DEST/pre-commit")" "$(git -C "$HERE" rev-parse HEAD)" "$PY" "$(date '+%Y-%m-%dT%H:%M:%S%z')" > "$DEST/PINNED"
+  "$(sha256 "$DEST/pre-commit")" "$(sha256 "$DEST/frontmatter-login.zsh")" "$(sha256 "$HERE/scripts/install-vault-hooks.sh")" \
+  "$(git -C "$HERE" rev-parse HEAD)" "$PY" "$(date '+%Y-%m-%dT%H:%M:%S%z')" > "$DEST/PINNED"
 git -C "$VAULT" config core.hooksPath "$DEST"
 echo "installed: $DEST (hub_contract.py sha256 $sha); $VAULT core.hooksPath -> $DEST"

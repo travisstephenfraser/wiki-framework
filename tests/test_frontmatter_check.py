@@ -289,3 +289,97 @@ def test_git_tree_refuses_to_pass_when_the_scanner_flags_nothing(tmp_path: Path,
     repo = _repo(tmp_path, {"a.md": CLEAN})
     monkeypatch.setattr(frontmatter_check, "check_text", lambda text: [])
     assert frontmatter_check.git_tree(_g(repo, "rev-parse", "HEAD").strip(), str(repo)) == 2
+
+
+# --- the outside shape corpus (written by an independent reviewer from the requirements) ---------
+
+_SHAPES = __import__("json").loads((Path(__file__).parent / "data" / "frontmatter-shapes.json").read_text())
+# Flagged on purpose although PyYAML parses it: frontmatter that is not a mapping (a bare
+# `title:foo` loads as one string) is broken for every consumer.
+_BY_DESIGN_FLAGS = {"colon no space key"}
+# Rejected by every parser, or loading a stray quote into the data: must flag without PyYAML (CI).
+_MUST_FLAG_SHAPES = [
+    "unterminated dq scalar", "unterminated sq scalar", "dq then trailing", "tab indent",
+    "block list dropped quote", "nested flow empty elem", "key with space, colon value",
+    "quoted key empty elem", "flow map broken", "flow map empty elem", "wrapped plain scalar w/ colon",
+    "bad indent mapping", "anchor junk", "pct directive", "at sign", "backtick", "list item colon",
+    "leading space key", "conflict marker", "doubled comma", "plain colon-space", "v hash no space",
+]
+# The corpus author's "v " (valid) label is a guess; PyYAML rejects this one ("mapping values are
+# not allowed here"), so it belongs with the flags.
+_MISLABELLED_VALID = {"v hash no space"}
+
+
+@pytest.mark.parametrize("name", _MUST_FLAG_SHAPES)
+def test_shape_is_flagged(name: str) -> None:
+    assert frontmatter_check.check_text("---\n" + _SHAPES[name] + "---\n# body\n"), name
+
+
+@pytest.mark.parametrize("name", sorted(n for n in _SHAPES if n.startswith("v ") and n not in _MISLABELLED_VALID))
+def test_valid_shape_is_not_flagged(name: str) -> None:
+    assert frontmatter_check.check_text("---\n" + _SHAPES[name] + "---\n# body\n") == [], name
+
+
+@pytest.mark.parametrize("name", sorted(_SHAPES))
+def test_shape_verdict_agrees_with_pyyaml(name: str) -> None:
+    yaml = pytest.importorskip("yaml")
+    try:
+        yaml.safe_load(_SHAPES[name])
+        rejected = False
+    except yaml.YAMLError:
+        rejected = True
+    flagged = bool(frontmatter_check.check_text("---\n" + _SHAPES[name] + "---\n# body\n"))
+    if name in _BY_DESIGN_FLAGS:
+        assert flagged and not rejected
+    else:
+        assert flagged == rejected, (name, flagged, rejected)
+
+
+@pytest.mark.parametrize(
+    "text",
+    [
+        "--- \nsources: [, \"x\"]\n---\n",  # trailing space on the opener
+        "---\t\nsources: [, \"x\"]\n---\n",
+    ],
+)
+def test_lenient_opener_is_still_frontmatter(text: str) -> None:
+    assert frontmatter_check.check_text(text)
+
+
+def test_bare_cr_line_endings_are_normalised() -> None:
+    assert frontmatter_check.check_bytes(b"---\rsources: [, \"x\"]\r---\r")
+
+
+def test_vault_shaped_frontmatter_is_clean() -> None:
+    page = (
+        "---\ntitle: >-\n    A: title with a colon\ncategory: concepts\ntags: [a, b, visibility/internal]\n"
+        "sources:\n- slack capture (2026-09-02 05:52 UTC)\n- \"agent:claude-session x: y\"\ncapture_source: slack\n"
+        "summary: >-\n  Folded: text, with colons: anywhere.\nrelationships:\n  - target: \"[[x]]\"\n    type: uses\n"
+        "  - target: \"[[y|Y]]\"\n    type: related_to\npeople: []\nprovenance: extracted from 12 memory files\n"
+        "created: 2026-12-01T10:00:00-0800\nupdated: 2026-12-02\nbase_confidence: 0.5\n---\n# body\n"
+    )
+    assert frontmatter_check.check_text(page) == []
+
+
+def test_file_mode_refuses_to_pass_when_the_scanner_flags_nothing(tmp_path: Path, monkeypatch) -> None:
+    (tmp_path / "a.md").write_text(DROPPED, encoding="utf-8")
+    monkeypatch.setattr(frontmatter_check, "check_text", lambda text: [])
+    assert frontmatter_check.main(["--root", str(tmp_path), "--", "a.md"]) == 2
+
+
+def test_file_mode_only_symlinks_says_so(tmp_path: Path) -> None:
+    checker = _standalone(tmp_path)
+    (tmp_path / "good.md").write_text(CLEAN, encoding="utf-8")
+    (tmp_path / "link.md").symlink_to("good.md")
+    result = _run(checker, tmp_path, "link.md")
+    assert result.returncode == 0
+    assert "only symlinks (1)" in result.stderr
+
+
+def test_conflict_markers_are_named_as_such() -> None:
+    issues = frontmatter_check.check_text("---\n" + _SHAPES["conflict marker"] + "---\n")
+    assert sum(i["issue"] == "merge conflict marker" for i in issues) == 3
+
+
+def test_null_value_in_a_flow_map_is_valid() -> None:
+    assert frontmatter_check.check_text("---\nmeta: {a: , b: c}\n---\n") == []
