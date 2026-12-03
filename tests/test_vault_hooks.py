@@ -446,3 +446,13 @@ def test_installer_refuses_a_case_variant_path_inside_the_vault(tmp_path: Path, 
     result = subprocess.run(["bash", str(fw / "scripts" / "install-vault-hooks.sh"), str(vault)], capture_output=True, text=True, env=env)
     assert result.returncode != 0
     assert "inside the vault" in result.stderr
+
+
+def test_a_refused_hooks_dir_leaves_nothing_inside_the_vault(tmp_path: Path, installed) -> None:
+    fw = tmp_path / "framework"
+    vault, _ = installed
+    target = vault / "new" / "hooks"
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(target), "VAULT_HOOKS_PYTHON": sys.executable}
+    result = subprocess.run(["bash", str(fw / "scripts" / "install-vault-hooks.sh"), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode != 0 and "inside the vault" in result.stderr
+    assert not (vault / "new").exists()

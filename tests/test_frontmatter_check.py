@@ -358,9 +358,17 @@ def test_duplicate_keys_and_unknown_tags_are_flagged() -> None:
     assert "unknown tag" in frontmatter_check.check_text("---\nk: !important\n---\n")[0]["issue"]
 
 
-def test_tabs_as_separation_space_are_valid_but_tab_indentation_is_not() -> None:
-    assert frontmatter_check.check_text("---\nk:\tv\nj: [a,\tb]\n---\n") == []
-    assert frontmatter_check.check_text("---\n\tk: v\n---\n")
+def test_every_unreadable_tab_is_reported_with_the_fix() -> None:
+    # No rewriting heuristic: a hand-rolled lexer lost its place after `[don't panic]` and passed tabs
+    # both parsers reject. Tabs the parser cannot read are reported, even where YAML 1.2 allows them.
+    for page in (
+        "---\nk:\tv\n---\n",
+        "---\n\tk: v\n---\n",
+        "---\naliases: [don't panic]\nmeta:\n\tsub: 1\n---\n",
+        "---\naliases: [C#, F#]\nsummary: |\n  line\n\t\n  more\n---\n",
+    ):
+        issues = frontmatter_check.check_text(page)
+        assert issues and "use spaces" in issues[0]["issue"], page
 
 
 def test_aliases_cannot_blow_up_the_stray_quote_walk() -> None:

@@ -410,6 +410,7 @@ _MUST_FLAG = [
     '["a", ["b", "c"]',
     '["a",\n  "b c, "d"]',  # multi-line flow list
     '["a", "b"}',  # mismatched closer
+    '[\t"a",\t"b"\t]',  # tabs YAML 1.2 allows but PyYAML cannot read: reported by design (use spaces)
     '[, "agent:claude-session a (2026-10-08)"]',  # the October shape: empty first element
     "[a,, b]",
 ]
@@ -426,7 +427,6 @@ _MUST_NOT_FLAG = [
     "[https://example.com/a, b]",  # colon in a plain element: YAML 1.2 and PyYAML accept it
     "[a:b, 12:30]",
     '["a"] # see [x]',
-    '[\t"a",\t"b"\t]',
     '["a",\n  "b"]',
     '["a", {k: v}]',
     "['it''s', 'b']",  # '' is an escaped quote inside a single-quoted element

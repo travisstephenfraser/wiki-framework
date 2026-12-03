@@ -323,3 +323,16 @@ The third run found the plumbing sound and every earlier failure fixed except wh
 - Labelled by design (PyYAML stricter than js-yaml, documented in the case file): keys longer than
   1024 characters, anchor redefinition, `.` in anchor names, `[::a]`; known gaps (PyYAML laxer): two
   exotic alias forms and a lone `[?]`.
+
+## v6: no tab heuristic (2026-12-02)
+
+The re-run of the third arm's harness on v5 confirmed 16 of 19 items fixed and found the tab-rewrite
+retry was itself a hand-rolled lexer that lost its place (after `[don't panic]` or `[C#]`) and then
+passed tabs both parsers reject. Removed: every tab the parser cannot read is reported with the fix
+("use spaces"), including the YAML 1.2 cases Obsidian would accept (45 outside cases now labelled as
+deliberate flags; none in the vault or its history). Also: the duplicate-key scan is linear (it was
+quadratic: 44k keys took 11 s), auto-commit output goes to a file so a closed pipe cannot fail the
+commit, and a refused hooks dir leaves nothing inside the vault. Accepted and documented, not fixed:
+anyone who can edit `PINNED` itself (the trust root) can defeat the pins, including its `python=`
+line and the login pin; a symlinked page pointing outside the vault is not checked; a vault with zero
+pages keeps a previous red line (the check reports zero-pages as could-not-run).

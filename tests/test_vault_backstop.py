@@ -935,3 +935,28 @@ def test_auto_commit_refuses_when_the_hook_is_not_armed(sync: Sync) -> None:
     assert result.returncode == 1
     assert "not armed" in result.stdout
     assert _git(sync.origin, "rev-parse", "main").stdout == origin_before, "nothing may be pushed"
+
+
+@needs_vault_sync
+def test_auto_commit_survives_a_closed_pipe_on_stdout_and_stderr(sync: Sync) -> None:
+    _write(sync.laptop, "c.md", CLEAN)
+    env = {
+        **os.environ, **GIT_ENV,
+        "VAULT_SYNC_CONFIG": str(sync.config), "VAULT_SYNC_KEY": str(sync.key), "VAULT_SYNC_STATE_DIR": str(sync.state),
+        "VAULT_HOOKS_DIR": str(sync.hooks), "VAULT_SYNC_QUIET": "1", "VAULT_SYNC_FETCH_ATTEMPTS": "1",
+    }
+    env.pop("GIT_CONFIG_GLOBAL")
+    subprocess.run(["bash", "-c", f'bash "{VAULT_SYNC}" 2>&1 | true'], env=env, timeout=120)
+    assert sync.state_file(".vault-sync-failures") is None
+    assert "c.md" in _git(sync.origin, "show", "--stat", "main").stdout, "the auto-commit was made and pushed"
+
+
+def test_large_frontmatter_duplicate_scan_is_linear() -> None:
+    sys.path.insert(0, str(REPO / "obsidian_wiki"))
+    import frontmatter_check as fc
+
+    # 24,000 keys (223 KB, under the size bound): linear ~0.3 s, the quadratic scan it replaced ~3 s.
+    page = "---\n" + "".join(f"k{i}: v\n" for i in range(24000)) + "---\n"
+    started = time.time()
+    assert fc.check_text(page) == []
+    assert time.time() - started < 1.5

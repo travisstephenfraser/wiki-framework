@@ -8,11 +8,12 @@ through ``_VENDOR_MANIFEST``), and runs it with ``python3 -I`` on the staged pag
 
 The verdict is a real parse to a node tree (PyYAML's composer under ``BaseLoader``; nothing is
 constructed, so no key is ever "unhashable"), adjusted to YAML 1.2, the family Obsidian's parser
-belongs to: tabs as separation space are allowed, U+0085/2028/2029 are ordinary characters, a `?`
+belongs to: U+0085/2028/2029 are ordinary characters, a `?`
 may sit inside a flow scalar (one documented patch in the vendored scanner), duplicate keys compare
 by resolved identity (true == True, 1 == 1.0), explicit tags must be core and fit their value, merge
 keys must merge mappings, and a multi-line plain value in a flow collection must be indented past
-its start. Plus checks a parser cannot make: merge-conflict markers, a size bound, a top level that
+its start. Tabs the parser cannot read are always reported ("use spaces"), even the ones YAML 1.2
+allows: no rewriting heuristic. Plus checks a parser cannot make: merge-conflict markers, a size bound, a top level that
 is not a mapping, a flow-list item ending in an odd double quote (the trace of a dropped opening
 quote, which parsers accept as corrupt data), and a block that never closes. Calibrated against
 js-yaml 4.2 (independent of PyYAML): every historical page version in the vault, 770 outside cases
@@ -229,7 +230,10 @@ def _node_issues(yaml, root, lines: list[str]) -> list[str]:
             child_base = len(start) - len(start.lstrip(" "))
         if kind == "MappingNode":
             identities = [_key_identity(k, source) for k, _ in node.value if not (k.__class__.__name__ == "ScalarNode" and k.value == "<<" and k.style is None)]
-            dupes = sorted({k.lstrip("\0") for k in identities if identities.count(k) > 1})
+            counts: dict[str, int] = {}
+            for identity in identities:
+                counts[identity] = counts.get(identity, 0) + 1
+            dupes = sorted(k.lstrip("\0") for k, n in counts.items() if n > 1)
             if dupes:
                 found.append(f"duplicate key {dupes[0]!r}")
             for k, v in node.value:
@@ -273,53 +277,6 @@ def _stray_quote_keys(root) -> list[str]:
     return keys
 
 
-def _untab(frontmatter: str) -> str:
-    """YAML 1.2 (Obsidian) allows tabs as separation space, in flow collections even at line start,
-    and on whitespace-only lines outside block scalars; PyYAML (1.1) rejects these. Rewrite only
-    those tabs; keep the ones both reject: block indentation, a tab right after a block indicator
-    before a nested block (`-\\tkey: v`), and a tab-only line inside a block scalar."""
-    lines = frontmatter.split("\n")
-    out, depth, block = [], 0, None
-    for idx, line in enumerate(lines):
-        body = line.lstrip(" \t")
-        lead = line[: len(line) - len(body)]
-        indent = len(line) - len(line.lstrip(" "))
-        if block is not None and body and indent <= block:
-            block = None
-        if not body:
-            later = next((l for l in lines[idx + 1 :] if l.strip()), None)
-            inside = block is not None and later is not None and len(later) - len(later.lstrip(" ")) > block
-            out.append(line if inside else "")
-            continue
-        if block is not None:
-            out.append(line)
-            continue
-        if depth > 0:
-            out.append(lead.replace("\t", " ") + body.replace("\t", " "))
-        else:
-            head, sep, rest = body.partition("\t")
-            nested = rest.lstrip(" \t")
-            if sep and head.strip() in ("-", "?", ":") and (nested.startswith("-") or _TOP_KEY_RE.match(nested)):
-                out.append(line)
-            else:
-                out.append(lead + body.replace("\t", " "))
-        quote = ""
-        for ch in body:
-            if quote:
-                quote = "" if ch == quote else quote
-            elif ch in "\"'":
-                quote = ch
-            elif ch == "#":
-                break
-            elif ch in "[{":
-                depth += 1
-            elif ch in "]}":
-                depth = max(0, depth - 1)
-        if depth == 0 and re.search(r"(?:^|[:\-][ \t]+)[|>][+-]?[0-9]?[+-]?[ \t]*(?:#.*)?$", body):
-            block = indent
-    return "\n".join(out)
-
-
 def _parse(yaml, text: str):
     loader = yaml.BaseLoader(text)
     try:
@@ -349,15 +306,15 @@ def frontmatter_issues(frontmatter: str) -> list[dict[str, str]]:
     frontmatter = _ODD_BREAKS_RE.sub("\u00a0", frontmatter)
     yaml = _vendored_yaml()
     try:
-        try:
-            root, node_issues = _parse(yaml, frontmatter)
-        except yaml.YAMLError as exc:
-            # By class name: submodule attributes are not reliable on a privately named package.
-            tab_error = type(exc).__name__ == "ScannerError" and ("\\t" in str(exc) or "tab" in str(exc))
-            if not tab_error or "\t" not in frontmatter:
-                raise
-            root, node_issues = _parse(yaml, _untab(frontmatter))
+        root, node_issues = _parse(yaml, frontmatter)
     except yaml.YAMLError as exc:
+        # Tabs: YAML 1.2 allows some that PyYAML (1.1) rejects. No rewriting heuristic (a hand-rolled
+        # lexer here lost its place and passed tabs both parsers reject): every tab the parser
+        # cannot read is reported, with the fix. Labelled by design in tests/data/frontmatter-cases.json.
+        if type(exc).__name__ == "ScannerError" and "\\t" in str(exc):
+            mark = getattr(exc, "problem_mark", None)
+            line = mark.line if mark is not None else 0
+            return [{"key": _top_key(lines, line), "issue": f"tab character the parser cannot read (frontmatter line {line + 1}); use spaces"}]
         # The start of the broken construct (context) names the key; where scanning gave up may be
         # several keys later (an unterminated quote runs on to the end).
         mark = getattr(exc, "context_mark", None) or getattr(exc, "problem_mark", None)

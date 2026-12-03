@@ -572,29 +572,29 @@
    "id": "FP25a",
    "source": "fable-2026-12-02 (author intent: valid)",
    "page": "---\nk:\tv\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "FP25b",
    "source": "fable-2026-12-02 (author intent: valid)",
    "page": "---\nk: v\t\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "FP25c",
    "source": "fable-2026-12-02 (author intent: valid)",
    "page": "---\na: 1\n\t\nb: 2\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "FP25d",
    "source": "fable-2026-12-02 (author intent: valid)",
    "page": "---\nk: a\tb\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "FP26a",
@@ -614,8 +614,8 @@
    "id": "FP26c",
    "source": "fable-2026-12-02 (author intent: valid)",
    "page": "---\na:\n  -\tfoo\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "FP27a",
@@ -705,8 +705,8 @@
    "id": "FP30d",
    "source": "fable-2026-12-02 (author intent: valid)",
    "page": "---\nk: 'a' # c\nj: \"b\"\t# c\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "FN01a",
@@ -768,8 +768,8 @@
    "id": "FN06a",
    "source": "fable-2026-12-02 (author intent: invalid)",
    "page": "---\nk: [a,\tb]\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "FN07a",
@@ -1881,71 +1881,71 @@
    "id": "r3:F3a",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nkey:\tvalue\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3b",
    "source": "fable-2026-12-02 run 3",
    "page": "---\ntags:\n  -\titem\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3c",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nkey: v\t# c\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3d",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nkey: v\t\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3e",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na: 1\n\t\nb: 2\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3f",
    "source": "fable-2026-12-02 run 3",
    "page": "---\ntags: [a,\tb]\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3g",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nkey:\t\"v\"\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3h",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nkey\t: v\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3i",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na: 1\t\nb:\t|\n  x\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3j",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na:\t\n  - x\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3k",
@@ -1958,29 +1958,29 @@
    "id": "r3:F3l",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na: x\ty\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3m",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na: 'x'\t\nb: 1\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3n",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na: [1]\t# c\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3o",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na: |\n  x\n\t\nb: 1\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F3p",
@@ -2091,8 +2091,8 @@
    "id": "r3:F4o",
    "source": "fable-2026-12-02 run 3",
    "page": "---\n?\ta\n:\tb\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F4p",
@@ -2105,8 +2105,8 @@
    "id": "r3:F4q",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk: [\n\ta,\n\tb\n\t]\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:F4r",
@@ -4345,8 +4345,8 @@
    "id": "r3:T3",
    "source": "fable-2026-12-02 run 3",
    "page": "---\ntags:\n  - a\n\t\n  - b\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T4",
@@ -4359,22 +4359,22 @@
    "id": "r3:T5",
    "source": "fable-2026-12-02 run 3",
    "page": "---\ntags: [a,\n\t\n  b]\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T6",
    "source": "fable-2026-12-02 run 3",
    "page": "---\ns: a\n\t\n  b\nk: v\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T7",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nm:\n\t\n  a: 1\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T8",
@@ -4387,22 +4387,22 @@
    "id": "r3:T9",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nsummary: |\n  line\n\n  more\n\t\nk: v\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T10",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nsummary: |\n  line\n\t\t\nk: v\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T11",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na: 1\n \t \nb: 2\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T12",
@@ -4422,15 +4422,15 @@
    "id": "r3:T14",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nsummary: >\n  line\n\t\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T15",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\n  - a\n  -\tb\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T16",
@@ -4464,15 +4464,15 @@
    "id": "r3:T20",
    "source": "fable-2026-12-02 run 3",
    "page": "---\na:\t&x 1\nb:\t*x\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T21",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\t>-\n  text\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T22",
@@ -4492,29 +4492,29 @@
    "id": "r3:T24",
    "source": "fable-2026-12-02 run 3",
    "page": "---\n?\tk\n:\tv\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T25",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\t\n  sub: 1\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T26",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\t# c\n  sub: 1\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T27",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk: [a]\t\nj: {b: 1}\t# x\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T28",
@@ -4527,8 +4527,8 @@
    "id": "r3:T29",
    "source": "fable-2026-12-02 run 3",
    "page": "---\ntags:\n  - a\t\n  - b\t# c\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T30",
@@ -4548,15 +4548,15 @@
    "id": "r3:T32",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\n  -\t|\n    x\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T33",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\n  -\t[a, b]\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T34",
@@ -4569,29 +4569,29 @@
    "id": "r3:T35",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\n  - a\n  -\t\n  - c\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T36",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\n  -\t\"q\"\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T37",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\n  -\t&x a\n  -\t*x\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T38",
    "source": "fable-2026-12-02 run 3",
    "page": "---\nk:\n  -\t!!str a\n---\nbody\n",
-   "expect": "pass",
-   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+   "expect": "flag",
+   "why": "a tab YAML 1.2 allows but PyYAML (1.1) cannot read: flagged on purpose, no rewriting heuristic (use spaces)"
   },
   {
    "id": "r3:T39",

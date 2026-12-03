@@ -56,10 +56,14 @@ done
 # The hooks dir must live outside the vault: inside it, the sync job would commit and push it, and a
 # remote edit of a script together with PINNED would then run here.
 vault_real=$(cd "$VAULT" && pwd -P)
-mkdir -p "$DEST" && dest_real=$(cd "$DEST" && pwd -P) || { echo "refusing: cannot create $DEST" >&2; exit 1; }
+# Resolve DEST through its nearest existing ancestor, so a refusal creates nothing inside the vault.
+probe="$DEST"; tail_part=""
+while [ ! -d "$probe" ]; do tail_part="/$(basename "$probe")$tail_part"; probe=$(dirname "$probe"); done
+dest_real="$(cd "$probe" && pwd -P)$tail_part"
 # Compared case-insensitively: on macOS's default file system /V/hooks and /v/hooks are one folder.
 lower() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
 case "$(lower "$dest_real")/" in "$(lower "$vault_real")"/*) echo "refusing: hooks dir $DEST is inside the vault" >&2; exit 1 ;; esac
+mkdir -p "$DEST" || { echo "refusing: cannot create $DEST" >&2; exit 1; }
 existing=$(git -C "$VAULT" config --get core.hooksPath || true)
 if [ -n "$existing" ] && [ "$existing" != "$DEST" ]; then
   echo "refusing: $VAULT already sets core.hooksPath=$existing" >&2

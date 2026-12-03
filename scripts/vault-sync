@@ -224,9 +224,15 @@ if [ -n "$(git status --porcelain)" ]; then
     fail "the vault pre-commit hook is not armed or not the pinned one; refusing to auto-commit (re-run install-vault-hooks.sh)"
   fi
   if [ "$AUTOCOMMIT" = "1" ]; then
-    git add -A \
-      && git commit --quiet -m "vault-sync: laptop auto-commit $(date '+%Y-%m-%d %H:%M')" \
-      || fail "auto-commit of dirty working tree failed (a pre-commit block, malformed frontmatter or a hub-contract violation, prints its reason just above in this log)"
+    # Commit output (the hook's reasons included) goes to a file, never straight to stdout: a closed
+    # pipe on stdout must not make git, or the hook, fail the commit. The reason is then logged.
+    commit_out="$STATE_DIR/.vault-sync-commit.$$"
+    if ! { git add -A && git commit --quiet -m "vault-sync: laptop auto-commit $(date '+%Y-%m-%d %H:%M')"; } > "$commit_out" 2>&1; then
+      while IFS= read -r line; do log "  $line"; done < "$commit_out"
+      rm -f "$commit_out"
+      fail "auto-commit of dirty working tree failed (a pre-commit block, malformed frontmatter or a hub-contract violation; its reason is just above in this log)"
+    fi
+    rm -f "$commit_out"
     did+=("auto-committed: $(git show --stat --oneline HEAD | tail -1 | sed 's/^ *//')")
   else
     fail "working tree dirty and VAULT_SYNC_AUTOCOMMIT=0; skipped"
