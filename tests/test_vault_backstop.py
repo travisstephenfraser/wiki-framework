@@ -754,7 +754,9 @@ def test_live_lock_skips(sync: Sync) -> None:
     try:
         lock = sync.state / ".vault-sync.lock"
         lock.mkdir()
-        start = subprocess.run(["ps", "-o", "lstart=", "-p", str(holder.pid)], capture_output=True, text=True).stdout.strip()
+        start = subprocess.run(
+            ["ps", "-o", "lstart=", "-p", str(holder.pid)], capture_output=True, text=True, env={**os.environ, "TZ": "UTC", "LC_ALL": "C"}
+        ).stdout.strip()
         (lock / "pid").write_text(f"{holder.pid} {start}\n")
         result = sync.run()
         assert result.returncode == 0
@@ -874,11 +876,11 @@ def test_sigpipe_on_stdout_does_not_skip_the_checks(sync: Sync) -> None:
 
 
 @needs_vault_sync
-@pytest.mark.parametrize("value", ["0", "", "abc"])
+@pytest.mark.parametrize("value", ["0", "", "abc", "00", "-1", "1e3", "12345678901234567890"])
 def test_a_zero_or_bad_timeout_falls_back_to_the_default(value: str) -> None:
     source = VAULT_SYNC.read_text()
-    start = source.index('case "$CHECK_TIMEOUT" in')
-    lines = source[start : source.index("\n", source.index('case "$NET_TIMEOUT" in')) + 1]
+    start = source.index('echo "$CHECK_TIMEOUT" | grep')
+    lines = source[start : source.index("\n", source.index('echo "$NET_TIMEOUT" | grep')) + 1]
     out = subprocess.run(
         ["bash", "-c", f'CHECK_TIMEOUT="{value}"; NET_TIMEOUT="{value}"\n{lines}\necho "$CHECK_TIMEOUT $NET_TIMEOUT"'],
         capture_output=True, text=True, check=True,
@@ -891,3 +893,45 @@ def test_backstop_counts_and_checks_other_markdown_extensions(box: Box) -> None:
     box.check()
     assert "UP.MD: sources:" in (box.state_file("malformed") or "")
     assert box.state_file("unchecked") is None, "the page count must agree on .MD pages"
+
+
+def test_a_pinned_file_missing_at_the_framework_head_is_stale(box: Box) -> None:
+    _git(box.fw, "rm", "-q", "scripts/frontmatter-login.zsh")
+    _git(box.fw, "commit", "-q", "-m", "drop the login lines")
+    box.check()
+    assert "frontmatter-login.zsh(missing-at-HEAD)" in (box.state_file("install-stale") or "")
+
+
+@needs_vault_sync
+def test_a_closed_pipe_does_not_leak_log_text_into_checks(sync: Sync) -> None:
+    import json as _json
+
+    reg = sync.writer / "_meta" / "hub-contracts.json"
+    reg.parent.mkdir()
+    reg.write_text(_json.dumps({"version": 1, "hubs": []}) + "\n")
+    _git(sync.writer, "add", "_meta/hub-contracts.json")
+    _git(sync.writer, "commit", "-q", "-m", "registry")
+    _commit(sync.writer, "b.md", DROPPED)
+    _git(sync.writer, "push", "-q", "origin", "main")
+    env = {
+        **os.environ, **GIT_ENV,
+        "VAULT_SYNC_CONFIG": str(sync.config), "VAULT_SYNC_KEY": str(sync.key), "VAULT_SYNC_STATE_DIR": str(sync.state),
+        "VAULT_HOOKS_DIR": str(sync.hooks), "VAULT_SYNC_QUIET": "1", "VAULT_SYNC_FETCH_ATTEMPTS": "1",
+    }
+    env.pop("GIT_CONFIG_GLOBAL")
+    subprocess.run(["bash", "-c", f'bash "{VAULT_SYNC}" | head -1 > /dev/null'], env=env, timeout=120)
+    assert "b.md: sources:" in (sync.state_file(".frontmatter-malformed") or ""), "the page is named in the same run"
+    for name in (".frontmatter-unchecked", ".hub-contract-unchecked"):
+        assert "[vault-sync" not in (sync.state_file(name) or ""), f"log text leaked into {name}"
+        assert "script-sha256-mismatch" not in (sync.state_file(name) or "")
+
+
+@needs_vault_sync
+def test_auto_commit_refuses_when_the_hook_is_not_armed(sync: Sync) -> None:
+    _git(sync.laptop, "config", "--unset", "core.hooksPath")
+    _write(sync.laptop, "b.md", DROPPED)
+    origin_before = _git(sync.origin, "rev-parse", "main").stdout
+    result = sync.run()
+    assert result.returncode == 1
+    assert "not armed" in result.stdout
+    assert _git(sync.origin, "rev-parse", "main").stdout == origin_before, "nothing may be pushed"

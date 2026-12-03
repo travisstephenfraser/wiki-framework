@@ -31,9 +31,16 @@ git -C "$VAULT" rev-parse --git-dir >/dev/null
 # refuse rather than let `git status` fail into an empty (passing) answer.
 git -C "$HERE" rev-parse --verify --quiet HEAD >/dev/null \
   || { echo "refusing: $HERE is not a git checkout with a commit; install only reviewed, committed code" >&2; exit 1; }
+# Every git read below ignores replace refs (`git replace` could substitute reviewed content).
+export GIT_NO_REPLACE_OBJECTS=1
 # The checkout must be its own repository, not an ignored folder inside some other one.
 [ "$(cd "$(git -C "$HERE" rev-parse --show-toplevel)" && pwd -P)" = "$(cd "$HERE" && pwd -P)" ] \
   || { echo "refusing: $HERE is not the top level of its git repository" >&2; exit 1; }
+# This very script embeds the hook it installs: it must itself be the committed version, byte for
+# byte (an assume-unchanged edit is invisible to `git status`).
+self_head=$(git -C "$HERE" show HEAD:scripts/install-vault-hooks.sh | if command -v sha256sum >/dev/null; then sha256sum; else shasum -a 256; fi | cut -d' ' -f1)
+[ -n "$self_head" ] && [ "$self_head" = "$(sha256 "$0")" ] \
+  || { echo "refusing: this installer differs from the committed scripts/install-vault-hooks.sh" >&2; exit 1; }
 for f in obsidian_wiki/hub_contract.py obsidian_wiki/frontmatter_check.py obsidian_wiki/_vendor \
          scripts/install-vault-hooks.sh scripts/vault-frontmatter-check scripts/vault-hub-check \
          scripts/frontmatter-login.zsh; do
@@ -50,7 +57,9 @@ done
 # remote edit of a script together with PINNED would then run here.
 vault_real=$(cd "$VAULT" && pwd -P)
 mkdir -p "$DEST" && dest_real=$(cd "$DEST" && pwd -P) || { echo "refusing: cannot create $DEST" >&2; exit 1; }
-case "$dest_real/" in "$vault_real"/*) echo "refusing: hooks dir $DEST is inside the vault" >&2; exit 1 ;; esac
+# Compared case-insensitively: on macOS's default file system /V/hooks and /v/hooks are one folder.
+lower() { printf '%s' "$1" | tr 'A-Z' 'a-z'; }
+case "$(lower "$dest_real")/" in "$(lower "$vault_real")"/*) echo "refusing: hooks dir $DEST is inside the vault" >&2; exit 1 ;; esac
 existing=$(git -C "$VAULT" config --get core.hooksPath || true)
 if [ -n "$existing" ] && [ "$existing" != "$DEST" ]; then
   echo "refusing: $VAULT already sets core.hooksPath=$existing" >&2

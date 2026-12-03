@@ -299,3 +299,27 @@ passed; none in the vault yet). Decision (Travis): vendor a real parser.
   SIGPIPE ignored; the backstop honours the notifier seam. Not changed (git behaviour, surfaced by the
   failure counter): N11 an ignored file overwritten by an incoming tracked file; N13 a non-UTF-8 path
   from a remote failing the fast-forward on APFS.
+
+## v5: third zero-context run (2026-12-02)
+
+The third run found the plumbing sound and every earlier failure fixed except where the parser's YAML
+1.1 heritage showed. Changes, each tested and labelled in `tests/data/frontmatter-cases.json`:
+
+- The checks run on the parse tree, never on constructed data (no "unhashable key" on `{{title}}`,
+  `[a, b]: c` or recursive aliases). YAML 1.2 rules added: `?` inside flow scalars (one marked patch in
+  the vendored `scanner.py`, re-pinned); tab retry narrowed (a tab-only line between block-scalar
+  lines and `-<tab>key: v` stay errors); core tags whitelisted and checked against their value;
+  duplicate keys by resolved identity; merge keys must merge mappings; a nested list used as a key
+  (`- [[A]]: note`) is an error; a multi-line plain value in a flow collection must be indented past
+  its start. The stray-quote rule now covers flow lists only (`- Dell 27"` is honest data).
+- The vendored parser loads only from the verified source bytes through its own finder and loader:
+  any entry beside the pinned files (a `__pycache__`, a `cyaml` module or package) refuses to run.
+- Installer: verifies its own running bytes against HEAD and reads git with replace refs off (F6);
+  case-insensitive inside-vault check (F14). Backstop: a pinned file missing at the framework's HEAD
+  counts as stale (F15). vault-sync: logs through `/bin/echo` (a builtin echo to a closed pipe left
+  text in bash's buffer that leaked into `$(...)` and state files: F7, reproduced); lock start time
+  read under `TZ=UTC LC_ALL=C` (F10); only `^[1-9][0-9]{0,5}$` timeouts (F11); refuses to auto-commit
+  when the pre-commit hook is not armed or not the pinned one (F13).
+- Labelled by design (PyYAML stricter than js-yaml, documented in the case file): keys longer than
+  1024 characters, anchor redefinition, `.` in anchor names, `[::a]`; known gaps (PyYAML laxer): two
+  exotic alias forms and a lone `[?]`.

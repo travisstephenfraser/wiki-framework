@@ -438,3 +438,15 @@ def test_git_tree_checks_other_markdown_extensions(tmp_path: Path) -> None:
     result = _tree(repo)
     assert "UP.MD: sources:" in result.stdout and "n.markdown: sources:" in result.stdout
     assert "3 file(s), 2 issue(s)" in result.stderr
+
+
+@pytest.mark.parametrize("plant", ["__pycache__/composer.cpython-314.pyc", "cyaml.py", "cyaml/__init__.py"])
+def test_unpinned_entries_beside_the_vendored_parser_refuse_to_run(tmp_path: Path, plant: str) -> None:
+    checker = _standalone(tmp_path)
+    (tmp_path / "a.md").write_text(DROPPED, encoding="utf-8")
+    target = checker.parent / "_vendor" / "yaml" / plant
+    target.parent.mkdir(parents=True, exist_ok=True)
+    target.write_bytes(b"raise SystemExit(0)\n")
+    result = _run(checker, tmp_path, "a.md")
+    assert result.returncode == 2
+    assert "differ from the pin" in result.stderr

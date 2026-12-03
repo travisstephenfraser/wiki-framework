@@ -1292,7 +1292,7 @@ class Scanner:
                         or (ch == ':' and
                                 self.peek(length+1) in '\0 \t\r\n\x85\u2028\u2029'
                                       + (u',[]{}' if self.flow_level else u''))\
-                        or (self.flow_level and ch in ',?[]{}'):
+                        or (self.flow_level and ch in ',[]{}'):  # fork patch: YAML 1.2 allows '?' here
                     break
                 length += 1
             if length == 0:

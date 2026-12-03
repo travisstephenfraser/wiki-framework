@@ -537,8 +537,8 @@
    "id": "FP22a",
    "source": "fable-2026-12-02 (author intent: valid)",
    "page": "---\ntitle: {{title}}\ntags: [{{tags}}]\ndate: <% tp.date.now() %>\n---\nbody\n",
-   "expect": "flag",
-   "why": "an unrendered Templater placeholder ({{title}}) loads as a mapping key; PyYAML rejects it"
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
   },
   {
    "id": "FP23a",
@@ -1771,6 +1771,3625 @@
    "page": "---\ntitle: a\n<<<<<<< HEAD\nsources: [a]\n=======\nsources: [b]\n>>>>>>> theirs\n---\nbody\n",
    "expect": "flag",
    "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F1a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ndate: {{date}}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F1b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: {{title}}\ntags: [a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F1c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ncreated: {{date:YYYY-MM-DD}}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F1d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: \"{{title}}\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F1e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n[a, b]: c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F1f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n? [a, b]\n: c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F1g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [{{a}}]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\n  \"a\",\n  \"b\"\n]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\n\"a\",\n\"b\"\n]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [a,\nb]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nm: {\n  \"a\": 1,\n  \"b\": 2\n}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags:\n  [a,\n  b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - [a,\n  b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - [a,\nb]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F2h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  sub: [a,\n  b]\nz: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey:\tvalue\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags:\n  -\titem\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey: v\t# c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey: v\t\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n\t\nb: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [a,\tb]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey:\t\"v\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey\t: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\t\nb:\t|\n  x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\t\n  - x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"x\ty\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: x\ty\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 'x'\t\nb: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: [1]\t# c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: |\n  x\n\t\nb: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F3p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1 #c\tx\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F4a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n-\t- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\tk2: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey:\n\t- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey:\n\tv\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey:\n  a: 1\n\tb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey:\n  a: 1\n  \tb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n\tsub: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n\tkey: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n\tb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - a\n\t- b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: >\n\ttext\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\tsub: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\t- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n?\ta\n:\tb\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F4p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n \t- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [\n\ta,\n\tb\n\t]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F4r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"a\n\tb\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F4s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a\n\tb\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F4t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - a\n  -\tb: 1\n   \tc: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F5a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nu: \"http:\\/\\/x\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"\\x41\\u263A\\U0001F600\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"a\\ b\\_c\\N\\e\\L\\P\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: \"line one\nline two\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: 'line one\nline two'\nb: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"x\\\n  y\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"C:\\Users\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F5h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"\\d+\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F5i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"50\\%\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F5j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 'C:\\Users'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"\\q\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F5l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"tab\\there\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"\\\"q\\\"\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"x\n\n  y\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F5o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"\\u12\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F5p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"\\0 \\a \\b \\v \\f \\r\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: !!IMPORTANT read this\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!foo bar\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!js/function 'x'\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!int abc\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!binary '!!!'\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !important x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ! x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!str 5\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!python/object:os.system x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !<tag:yaml.org,2002:str> x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!float x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!bool maybe\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!null x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!seq {a: 1}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!map [a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!timestamp nope\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!set {a, b}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!omap [a: 1]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!str\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6u",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nstatus: !done\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6v",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nnote: !!\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6w",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!merge x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F6x",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!pairs [a: 1]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6y",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!seq [a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F6z",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!map {a: 1}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F7a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\na: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntrue: a\nTrue: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nnull: a\n~: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n0x10: a\n16: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n1: a\n1.0: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  a: 1\n  a: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: 1, a: 2}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nb: &x {q: 1}\nc: &y {r: 2}\nk:\n  <<: *x\n  <<: *y\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F7i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n\"a\": 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [a]\nTags: [b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F7k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n'a ': 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F7l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [{a: 1, a: 2}]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n? a\n: 1\n? a\n: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n1: a\n01: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n? [x]\n: 2\n? [x]\n: 3\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n2026-01-01: a\n2026-01-01: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a, a}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n1: a\n+1: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n1e3: a\n1000: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F7t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nyes: a\nyes : b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nauthor: @travis\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ncmd: `ls`\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: *bold*\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: %done\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: [Draft] My Note\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: {a} b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: >text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: &\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: &a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n%done: 5\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a @b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: - a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: -\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ?\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ? a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: :\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: #x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ,a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8u",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8v",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 'it's'\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8w",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"a\" b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8x",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a: b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8y",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a:b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8z",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: Foo: Bar\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8A",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |-text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8B",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: > text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8C",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: =\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8D",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: <<\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8E",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: -a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8F",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ?a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8G",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: :a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F8H",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n@k: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F8I",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n`k`: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F9a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: \"Foo: bar\"\ncategory: concepts\ntags:\n  - a/b\n  - c\nsources:\n  - \"[[Page One]]\"\ncreated: 2026-01-01\nupdated: 2026-12-02T10:00:00-08:00\nsummary: >-\n  A folded\n  summary.\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nrelated: [[Page]]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nrelated:\n  - [[A|b]]\n  - [[C#h]]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nurl: https://x.com/a?b=c#d\ntime: 12:30:45\npath: C:\\Users\\x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n标题: 值\nemoji: 🎉\nk:\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\naliases: []\nm: {}\nk: ~\nn: null\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns: |2\n    x\n  y\nz: >+\n  a\n\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n# c\na: 1 # c\n# c2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [\"t0\", \"t1\", \"t2\", \"t3\", \"t4\", \"t5\", \"t6\", \"t7\", \"t8\", \"t9\", \"t10\", \"t11\", \"t12\", \"t13\", \"t14\", \"t15\", \"t16\", \"t17\", \"t18\", \"t19\", \"t20\", \"t21\", \"t22\", \"t23\", \"t24\", \"t25\", \"t26\", \"t27\", \"t28\", \"t29\", \"t30\", \"t31\", \"t32\", \"t33\", \"t34\", \"t35\", \"t36\", \"t37\", \"t38\", \"t39\", \"t40\", \"t41\", \"t42\", \"t43\", \"t44\", \"t45\", \"t46\", \"t47\", \"t48\", \"t49\", \"t50\", \"t51\", \"t52\", \"t53\", \"t54\", \"t55\", \"t56\", \"t57\", \"t58\", \"t59\", \"t60\", \"t61\", \"t62\", \"t63\", \"t64\", \"t65\", \"t66\", \"t67\", \"t68\", \"t69\", \"t70\", \"t71\", \"t72\", \"t73\", \"t74\", \"t75\", \"t76\", \"t77\", \"t78\", \"t79\", \"t80\", \"t81\", \"t82\", \"t83\", \"t84\", \"t85\", \"t86\", \"t87\", \"t88\", \"t89\", \"t90\", \"t91\", \"t92\", \"t93\", \"t94\", \"t95\", \"t96\", \"t97\", \"t98\", \"t99\", \"t100\", \"t101\", \"t102\", \"t103\", \"t104\", \"t105\", \"t106\", \"t107\", \"t108\", \"t109\", \"t110\", \"t111\", \"t112\", \"t113\", \"t114\", \"t115\", \"t116\", \"t117\", \"t118\", \"t119\", \"t120\", \"t121\", \"t122\", \"t123\", \"t124\", \"t125\", \"t126\", \"t127\", \"t128\", \"t129\", \"t130\", \"t131\", \"t132\", \"t133\", \"t134\", \"t135\", \"t136\", \"t137\", \"t138\", \"t139\", \"t140\", \"t141\", \"t142\", \"t143\", \"t144\", \"t145\", \"t146\", \"t147\", \"t148\", \"t149\", \"t150\", \"t151\", \"t152\", \"t153\", \"t154\", \"t155\", \"t156\", \"t157\", \"t158\", \"t159\", \"t160\", \"t161\", \"t162\", \"t163\", \"t164\", \"t165\", \"t166\", \"t167\", \"t168\", \"t169\", \"t170\", \"t171\", \"t172\", \"t173\", \"t174\", \"t175\", \"t176\", \"t177\", \"t178\", \"t179\", \"t180\", \"t181\", \"t182\", \"t183\", \"t184\", \"t185\", \"t186\", \"t187\", \"t188\", \"t189\", \"t190\", \"t191\", \"t192\", \"t193\", \"t194\", \"t195\", \"t196\", \"t197\", \"t198\", \"t199\", \"t200\", \"t201\", \"t202\", \"t203\", \"t204\", \"t205\", \"t206\", \"t207\", \"t208\", \"t209\", \"t210\", \"t211\", \"t212\", \"t213\", \"t214\", \"t215\", \"t216\", \"t217\", \"t218\", \"t219\", \"t220\", \"t221\", \"t222\", \"t223\", \"t224\", \"t225\", \"t226\", \"t227\", \"t228\", \"t229\", \"t230\", \"t231\", \"t232\", \"t233\", \"t234\", \"t235\", \"t236\", \"t237\", \"t238\", \"t239\", \"t240\", \"t241\", \"t242\", \"t243\", \"t244\", \"t245\", \"t246\", \"t247\", \"t248\", \"t249\", \"t250\", \"t251\", \"t252\", \"t253\", \"t254\", \"t255\", \"t256\", \"t257\", \"t258\", \"t259\", \"t260\", \"t261\", \"t262\", \"t263\", \"t264\", \"t265\", \"t266\", \"t267\", \"t268\", \"t269\", \"t270\", \"t271\", \"t272\", \"t273\", \"t274\", \"t275\", \"t276\", \"t277\", \"t278\", \"t279\", \"t280\", \"t281\", \"t282\", \"t283\", \"t284\", \"t285\", \"t286\", \"t287\", \"t288\", \"t289\", \"t290\", \"t291\", \"t292\", \"t293\", \"t294\", \"t295\", \"t296\", \"t297\", \"t298\", \"t299\", \"t300\", \"t301\", \"t302\", \"t303\", \"t304\", \"t305\", \"t306\", \"t307\", \"t308\", \"t309\", \"t310\", \"t311\", \"t312\", \"t313\", \"t314\", \"t315\", \"t316\", \"t317\", \"t318\", \"t319\", \"t320\", \"t321\", \"t322\", \"t323\", \"t324\", \"t325\", \"t326\", \"t327\", \"t328\", \"t329\", \"t330\", \"t331\", \"t332\", \"t333\", \"t334\", \"t335\", \"t336\", \"t337\", \"t338\", \"t339\", \"t340\", \"t341\", \"t342\", \"t343\", \"t344\", \"t345\", \"t346\", \"t347\", \"t348\", \"t349\", \"t350\", \"t351\", \"t352\", \"t353\", \"t354\", \"t355\", \"t356\", \"t357\", \"t358\", \"t359\", \"t360\", \"t361\", \"t362\", \"t363\", \"t364\", \"t365\", \"t366\", \"t367\", \"t368\", \"t369\", \"t370\", \"t371\", \"t372\", \"t373\", \"t374\", \"t375\", \"t376\", \"t377\", \"t378\", \"t379\", \"t380\", \"t381\", \"t382\", \"t383\", \"t384\", \"t385\", \"t386\", \"t387\", \"t388\", \"t389\", \"t390\", \"t391\", \"t392\", \"t393\", \"t394\", \"t395\", \"t396\", \"t397\", \"t398\", \"t399\", \"t400\", \"t401\", \"t402\", \"t403\", \"t404\", \"t405\", \"t406\", \"t407\", \"t408\", \"t409\", \"t410\", \"t411\", \"t412\", \"t413\", \"t414\", \"t415\", \"t416\", \"t417\", \"t418\", \"t419\", \"t420\", \"t421\", \"t422\", \"t423\", \"t424\", \"t425\", \"t426\", \"t427\", \"t428\", \"t429\", \"t430\", \"t431\", \"t432\", \"t433\", \"t434\", \"t435\", \"t436\", \"t437\", \"t438\", \"t439\", \"t440\", \"t441\", \"t442\", \"t443\", \"t444\", \"t445\", \"t446\", \"t447\", \"t448\", \"t449\", \"t450\", \"t451\", \"t452\", \"t453\", \"t454\", \"t455\", \"t456\", \"t457\", \"t458\", \"t459\", \"t460\", \"t461\", \"t462\", \"t463\", \"t464\", \"t465\", \"t466\", \"t467\", \"t468\", \"t469\", \"t470\", \"t471\", \"t472\", \"t473\", \"t474\", \"t475\", \"t476\", \"t477\", \"t478\", \"t479\", \"t480\", \"t481\", \"t482\", \"t483\", \"t484\", \"t485\", \"t486\", \"t487\", \"t488\", \"t489\", \"t490\", \"t491\", \"t492\", \"t493\", \"t494\", \"t495\", \"t496\", \"t497\", \"t498\", \"t499\", \"t500\", \"t501\", \"t502\", \"t503\", \"t504\", \"t505\", \"t506\", \"t507\", \"t508\", \"t509\", \"t510\", \"t511\", \"t512\", \"t513\", \"t514\", \"t515\", \"t516\", \"t517\", \"t518\", \"t519\", \"t520\", \"t521\", \"t522\", \"t523\", \"t524\", \"t525\", \"t526\", \"t527\", \"t528\", \"t529\", \"t530\", \"t531\", \"t532\", \"t533\", \"t534\", \"t535\", \"t536\", \"t537\", \"t538\", \"t539\", \"t540\", \"t541\", \"t542\", \"t543\", \"t544\", \"t545\", \"t546\", \"t547\", \"t548\", \"t549\", \"t550\", \"t551\", \"t552\", \"t553\", \"t554\", \"t555\", \"t556\", \"t557\", \"t558\", \"t559\", \"t560\", \"t561\", \"t562\", \"t563\", \"t564\", \"t565\", \"t566\", \"t567\", \"t568\", \"t569\", \"t570\", \"t571\", \"t572\", \"t573\", \"t574\", \"t575\", \"t576\", \"t577\", \"t578\", \"t579\", \"t580\", \"t581\", \"t582\", \"t583\", \"t584\", \"t585\", \"t586\", \"t587\", \"t588\", \"t589\", \"t590\", \"t591\", \"t592\", \"t593\", \"t594\", \"t595\", \"t596\", \"t597\", \"t598\", \"t599\", \"t600\", \"t601\", \"t602\", \"t603\", \"t604\", \"t605\", \"t606\", \"t607\", \"t608\", \"t609\", \"t610\", \"t611\", \"t612\", \"t613\", \"t614\", \"t615\", \"t616\", \"t617\", \"t618\", \"t619\", \"t620\", \"t621\", \"t622\", \"t623\", \"t624\", \"t625\", \"t626\", \"t627\", \"t628\", \"t629\", \"t630\", \"t631\", \"t632\", \"t633\", \"t634\", \"t635\", \"t636\", \"t637\", \"t638\", \"t639\", \"t640\", \"t641\", \"t642\", \"t643\", \"t644\", \"t645\", \"t646\", \"t647\", \"t648\", \"t649\", \"t650\", \"t651\", \"t652\", \"t653\", \"t654\", \"t655\", \"t656\", \"t657\", \"t658\", \"t659\", \"t660\", \"t661\", \"t662\", \"t663\", \"t664\", \"t665\", \"t666\", \"t667\", \"t668\", \"t669\", \"t670\", \"t671\", \"t672\", \"t673\", \"t674\", \"t675\", \"t676\", \"t677\", \"t678\", \"t679\", \"t680\", \"t681\", \"t682\", \"t683\", \"t684\", \"t685\", \"t686\", \"t687\", \"t688\", \"t689\", \"t690\", \"t691\", \"t692\", \"t693\", \"t694\", \"t695\", \"t696\", \"t697\", \"t698\", \"t699\", \"t700\", \"t701\", \"t702\", \"t703\", \"t704\", \"t705\", \"t706\", \"t707\", \"t708\", \"t709\", \"t710\", \"t711\", \"t712\", \"t713\", \"t714\", \"t715\", \"t716\", \"t717\", \"t718\", \"t719\", \"t720\", \"t721\", \"t722\", \"t723\", \"t724\", \"t725\", \"t726\", \"t727\", \"t728\", \"t729\", \"t730\", \"t731\", \"t732\", \"t733\", \"t734\", \"t735\", \"t736\", \"t737\", \"t738\", \"t739\", \"t740\", \"t741\", \"t742\", \"t743\", \"t744\", \"t745\", \"t746\", \"t747\", \"t748\", \"t749\", \"t750\", \"t751\", \"t752\", \"t753\", \"t754\", \"t755\", \"t756\", \"t757\", \"t758\", \"t759\", \"t760\", \"t761\", \"t762\", \"t763\", \"t764\", \"t765\", \"t766\", \"t767\", \"t768\", \"t769\", \"t770\", \"t771\", \"t772\", \"t773\", \"t774\", \"t775\", \"t776\", \"t777\", \"t778\", \"t779\", \"t780\", \"t781\", \"t782\", \"t783\", \"t784\", \"t785\", \"t786\", \"t787\", \"t788\", \"t789\", \"t790\", \"t791\", \"t792\", \"t793\", \"t794\", \"t795\", \"t796\", \"t797\", \"t798\", \"t799\", \"t800\", \"t801\", \"t802\", \"t803\", \"t804\", \"t805\", \"t806\", \"t807\", \"t808\", \"t809\", \"t810\", \"t811\", \"t812\", \"t813\", \"t814\", \"t815\", \"t816\", \"t817\", \"t818\", \"t819\", \"t820\", \"t821\", \"t822\", \"t823\", \"t824\", \"t825\", \"t826\", \"t827\", \"t828\", \"t829\", \"t830\", \"t831\", \"t832\", \"t833\", \"t834\", \"t835\", \"t836\", \"t837\", \"t838\", \"t839\", \"t840\", \"t841\", \"t842\", \"t843\", \"t844\", \"t845\", \"t846\", \"t847\", \"t848\", \"t849\", \"t850\", \"t851\", \"t852\", \"t853\", \"t854\", \"t855\", \"t856\", \"t857\", \"t858\", \"t859\", \"t860\", \"t861\", \"t862\", \"t863\", \"t864\", \"t865\", \"t866\", \"t867\", \"t868\", \"t869\", \"t870\", \"t871\", \"t872\", \"t873\", \"t874\", \"t875\", \"t876\", \"t877\", \"t878\", \"t879\", \"t880\", \"t881\", \"t882\", \"t883\", \"t884\", \"t885\", \"t886\", \"t887\", \"t888\", \"t889\", \"t890\", \"t891\", \"t892\", \"t893\", \"t894\", \"t895\", \"t896\", \"t897\", \"t898\", \"t899\", \"t900\", \"t901\", \"t902\", \"t903\", \"t904\", \"t905\", \"t906\", \"t907\", \"t908\", \"t909\", \"t910\", \"t911\", \"t912\", \"t913\", \"t914\", \"t915\", \"t916\", \"t917\", \"t918\", \"t919\", \"t920\", \"t921\", \"t922\", \"t923\", \"t924\", \"t925\", \"t926\", \"t927\", \"t928\", \"t929\", \"t930\", \"t931\", \"t932\", \"t933\", \"t934\", \"t935\", \"t936\", \"t937\", \"t938\", \"t939\", \"t940\", \"t941\", \"t942\", \"t943\", \"t944\", \"t945\", \"t946\", \"t947\", \"t948\", \"t949\", \"t950\", \"t951\", \"t952\", \"t953\", \"t954\", \"t955\", \"t956\", \"t957\", \"t958\", \"t959\", \"t960\", \"t961\", \"t962\", \"t963\", \"t964\", \"t965\", \"t966\", \"t967\", \"t968\", \"t969\", \"t970\", \"t971\", \"t972\", \"t973\", \"t974\", \"t975\", \"t976\", \"t977\", \"t978\", \"t979\", \"t980\", \"t981\", \"t982\", \"t983\", \"t984\", \"t985\", \"t986\", \"t987\", \"t988\", \"t989\", \"t990\", \"t991\", \"t992\", \"t993\", \"t994\", \"t995\", \"t996\", \"t997\", \"t998\", \"t999\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  b:\n    c:\n      d: [1, {e: f}]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey with spaces: v\n1: x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq: What? Really?\nr: a - b\ns: a, b\nt: 50%\nu: a & b\nv: a | b\nw: a > b\nx: it's\ny: \"\"\nz: ''\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: v\n\n\nj: w\n\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags:\n- a\n- b\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: This is a long\n  plain multi-line\n  value.\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: http://a.b/c: d\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F9q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ndate: 2026-13-45\nn: 0o17\nf: .inf\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ncssclasses:\n  - wide\npublish: true\nposition: -1\nratio: 1:2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 'a\n\n  b'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n- a\n- b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F9u",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\njust text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F9v",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: v\n...\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9w",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:   \n  - a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9x",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n  a: 1\n  b: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9y",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n  \nb: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9z",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsource: \"He said \\\"hi\\\"\"\nq: 'She said \"yo\"'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9A",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [a, b,]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9B",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, [b, [c]]]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9C",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: [1, 2], b: {c: d}}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9D",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ndesc: a #not comment? yes comment\ne: a#b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9E",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nid: 0123\nver: 1.2.3\nphone: +1 (555) 000\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9F",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: Notes — “smart quotes” and ‘single’\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9G",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!str\nj: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9H",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 2026-01-01 10:00\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9I",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nlink: \"[[A]]\" \n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9J",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\r\nb: 2\r\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9K",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: <b>x</b>\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9L",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: (parens) [x]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9M",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a [x] {y}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9N",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 'a' # c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9O",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \\n literal\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F9P",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: $HOME ~ ^ + = \\ / ;\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F10a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n<<: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F10b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n<<: [a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F10c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x {q: 1}\nb:\n  <<: *x\n  r: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F10d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n<<: {a: 1}\nb: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F10e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n<<: [{a: 1}, {b: 2}]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F10f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n<<:\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F10g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 5\nb:\n  <<: *x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F10h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n<<: a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F11a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ngear:\n  - Dell 27\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F11b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nh: [5'11\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "a flow-list item ending in an odd double quote is read as a dropped opening quote (by design; quote the item)"
+  },
+  {
+   "id": "r3:F11c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsize: 27\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F11d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  n:\n    - x y\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F11e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\", b c\", \"d\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "a flow-list item ending in an odd double quote is read as a dropped opening quote (by design; quote the item)"
+  },
+  {
+   "id": "r3:F11f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq:\n  - say \"hi\" and \"bye\" 3\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F11g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq:\n  - \"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F11h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq: [a\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "a flow-list item ending in an odd double quote is read as a dropped opening quote (by design; quote the item)"
+  },
+  {
+   "id": "r3:F11i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq:\n  - a\"b\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F11j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq:\n  - 'x\"'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F11k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq:\n  - \"x\\\"\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F11l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nq: [\"a\" , b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "a flow-list item ending in an odd double quote is read as a dropped opening quote (by design; quote the item)"
+  },
+  {
+   "id": "r3:F12a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey: value\nb: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F12b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1 b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F12c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F12d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: v\nb: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F12e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n﻿b: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: x y\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"x y\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: [1, 2]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1 \nb: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: |\n  x y\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:  - x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F12l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1 #c b c d: [\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 'x \n  y'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n \nb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F12o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n　b: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F12p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:　v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F12q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: [x , y]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F13a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: x\u0007y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F13b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: xy\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F13c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: xy\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F13d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: x\u0000y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F13e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: x\u001b[31my\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F13f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: \"x\b\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F13g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: x￾y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F13h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: x\fy\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"q\"#c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n\"key\":value\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {\"a\":1}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [\"a\":1]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a:1}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a:1]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n'k':v\nb: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {\"a\" :1, b: 2}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n{\"a\": 1, \"b\": [1,2]}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a,b]#c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: 1}x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a]\n  b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: http://x}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [http://x, y]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: b:c}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a: b: c]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [?a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {?a: 1}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a?, b:]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F14t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [::a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "`[::a]`: PyYAML (YAML 1.1) rejects a plain scalar starting `::` in a flow collection; js-yaml accepts it"
+  },
+  {
+   "id": "r3:F14u",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, -b, - c]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14v",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [- a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F14w",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {- a}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F15a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n...\nb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F15e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n...\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F15f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n... \n# c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F15h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n%YAML 2.0\n---\na: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F15j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n---\na: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F15m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n--- >\n text\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F15n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n--- b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F17a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a,,b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F17b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [,a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F17c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: 1,,}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F17d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {,}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F17e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, b,]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F17f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [,]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F17g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: 1,}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F17h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, , b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F17i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [ , ]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F18a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n\"kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\": v\n---\nbody\n",
+   "expect": "flag",
+   "why": "an implicit key longer than 1024 characters: the YAML spec limits implicit keys to 1024; js-yaml does not enforce it"
+  },
+  {
+   "id": "r3:F18b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns: [\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", \"b\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F18c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "an implicit key longer than 1024 characters: the YAML spec limits implicit keys to 1024; js-yaml does not enforce it"
+  },
+  {
+   "id": "r3:F18d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns: [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: y]\n---\nbody\n",
+   "expect": "flag",
+   "why": "an implicit key longer than 1024 characters: the YAML spec limits implicit keys to 1024; js-yaml does not enforce it"
+  },
+  {
+   "id": "r3:F18e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\": 1}\n---\nbody\n",
+   "expect": "flag",
+   "why": "an implicit key longer than 1024 characters: the YAML spec limits implicit keys to 1024; js-yaml does not enforce it"
+  },
+  {
+   "id": "r3:F18f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n? kkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkkk\n: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F18g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x x , b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F18h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: {xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: 1}\n---\nbody\n",
+   "expect": "flag",
+   "why": "an implicit key longer than 1024 characters: the YAML spec limits implicit keys to 1024; js-yaml does not enforce it"
+  },
+  {
+   "id": "r3:F18i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: [\"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\": 1]\n---\nbody\n",
+   "expect": "flag",
+   "why": "an implicit key longer than 1024 characters: the YAML spec limits implicit keys to 1024; js-yaml does not enforce it"
+  },
+  {
+   "id": "r3:F18j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns:\n  - xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx: y\n---\nbody\n",
+   "expect": "flag",
+   "why": "an implicit key longer than 1024 characters: the YAML spec limits implicit keys to 1024; js-yaml does not enforce it"
+  },
+  {
+   "id": "r3:F18k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns: [xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx, y: z]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F18l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns: {a: \"xxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxxx\", b: 1}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F19a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  b: 1\n c: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: v\n  c: x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n    b: 1\n  c: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n- b\n - c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F19e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  - b\n - c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  - b\n   - c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F19g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  - b\n  c: d\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  - b: 1\n    c: 2\n   d: 3\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  - b: 1\n  c: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: b\n  c\nd: e\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F19l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n b\nc: d\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F19m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\nb\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\nb\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\nb\nc: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na\nb: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  -\n  - b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F19r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  - \n    b: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F19s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n-\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F19t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n  -b\n  -c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n\n  x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n     \n  x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n  x\n\ty\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |1\n  x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |0\n x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |10\n x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: >-\n\n\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: | # c\n  x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |+2\n  x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |-+\n  x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n  x\n y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\nx\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n  x\nj: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: >\n  a\n    b\n  c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n \tx\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n   a\n  b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |2-\n  x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n- |\n x\n- >\n y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21t",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n  x\n  \n   \n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21u",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |9\n         x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F21v",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |x\n  y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F21w",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n\t\n  x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\nkey:value\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey : v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n? a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nkey:value\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:b: c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\nb:2\nc: 3\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags:a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n?\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n? |\n  x\n: y\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na::\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: :\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n::\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\n:\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F22p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n'': v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F22q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n? \n: \n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23a",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 1\n*x : 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23b",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 1\nb: &x 2\nc: *x\n---\nbody\n",
+   "expect": "flag",
+   "why": "an anchor defined twice: PyYAML rejects the redefinition; js-yaml keeps the last"
+  },
+  {
+   "id": "r3:F23c",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &a [*a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23d",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: [*undefined]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F23e",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 1\nb: [*x:c]\n---\nbody\n",
+   "expect": "pass",
+   "why": "an alias name ending in `:c` inside a flow collection: PyYAML reads the alias differently; js-yaml rejects it (known gap)"
+  },
+  {
+   "id": "r3:F23f",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x\nb: *x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23g",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x {b: *x}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23h",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: *x\nb: &x 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F23i",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &a-b.c 1\nb: *a-b.c\n---\nbody\n",
+   "expect": "flag",
+   "why": "an anchor name with `.`: PyYAML restricts anchor characters; js-yaml accepts it"
+  },
+  {
+   "id": "r3:F23j",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n&k a: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23k",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 1\nb: *x 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F23l",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x &y 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F23m",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x !!str 1\nb: !!str &y 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23n",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 1\nb: {*x : 2}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23o",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 1\nb: {*x: 2}\n---\nbody\n",
+   "expect": "pass",
+   "why": "an alias used as a flow mapping key: PyYAML reads the alias differently; js-yaml rejects it (known gap)"
+  },
+  {
+   "id": "r3:F23p",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x 1\nb: *x\nc: [*x, *x]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23q",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: & x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:F23r",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x [1]\n*x : 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:F23s",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: &x b\n*x : 2\n*x : 3\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T1",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: |\n  line\n\t\n  more\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T2",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: >-\n  line\n \t\n  more\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T3",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags:\n  - a\n\t\n  - b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T4",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns: \"a\n\t\n  b\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T5",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [a,\n\t\n  b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T6",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ns: a\n\t\n  b\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T7",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nm:\n\t\n  a: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T8",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: |\n  line\n  \t\n  more\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T9",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: |\n  line\n\n  more\n\t\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T10",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: |\n  line\n\t\t\nk: v\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T11",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: 1\n \t \nb: 2\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T12",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: |\n\tline\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T13",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: |\n  line\n\tmore\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T14",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: >\n  line\n\t\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T15",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - a\n  -\tb\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T16",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\ta: 1\n   \tb: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T17",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\ta: 1\n    b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T18",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n-\ta: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T19",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: v\t\n\tj: w\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T20",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na:\t&x 1\nb:\t*x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T21",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\t>-\n  text\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T22",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\t- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T23",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: -\ta\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T24",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n?\tk\n:\tv\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T25",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\t\n  sub: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T26",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\t# c\n  sub: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T27",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a]\t\nj: {b: 1}\t# x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T28",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags:\n\t- a\n\t- b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T29",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags:\n  - a\t\n  - b\t# c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T30",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 'a\tb'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T31",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsummary: |\n  a\tb\n  \tc\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T32",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t|\n    x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T33",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t[a, b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T34",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t- x\n  - y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T35",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - a\n  -\t\n  - c\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T36",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t\"q\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T37",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t&x a\n  -\t*x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T38",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t!!str a\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:T39",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - \ta: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:T40",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  -\t a: 1\n     b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q1",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\naliases: [What is X?, Why?]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q2",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {q: really?}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q3",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a ? b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q4",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [?]\n---\nbody\n",
+   "expect": "pass",
+   "why": "a lone `?` in a flow sequence: PyYAML reads an empty explicit key; js-yaml rejects it (known gap)"
+  },
+  {
+   "id": "r3:Q5",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\naliases: [a?b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q6",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: what?\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q7",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - why?\n  - ?x\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q8",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a|b, c>d, e!f, g&h, i*j, k%l, m@n, o`p, q=r, s~t, u-v, w+x, y.z, a;b, c<d, e/f, g\\h, i^j, k$l, m(n), o'p, q\"r]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q9",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a:b, c: d]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q10",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a#b, c #d\n]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q11",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [-a, -1, - , a-]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q12",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, b]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q13",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [[a, b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q14",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a b c, d e]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q15",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [ https://x.y/z?q=1&r=2#f, mailto:a@b.c ]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q16",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [C:\\x, 12:30, a::b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q17",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, b] # c\nj: [x] #d\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q18",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [@a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q19",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [`a`]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q20",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [%a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q21",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [*a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q22",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [&a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q23",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [!a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q24",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [|a, >b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q25",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ['a''b', \"c\\\"d\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q26",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [yes, no, ~, null, 1e3, 0x1F, .nan]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q27",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, b\n  c, d]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q28",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a, b\nc, d]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q29",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a,\nb, c]\nj: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q30",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: 1,\nb: 2}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q31",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: long\nvalue}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q32",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: ['a\nb']\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q33",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [\"a\nb\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q34",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - [a, b\n  c]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q35",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - [a, b\n    c]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q36",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  sub: [a, b\n  c]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:Q37",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  sub: [a,\n  c]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q38",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  sub: [a,\nc]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q39",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  sub: {a: 1,\n  b: 2}\nj: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q40",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  sub: [\n    a\n  ]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q41",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  sub: [\n    a\n]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:Q42",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n    sub: [\n   a]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M1",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  s: \"a\nb\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M2",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  s: 'a\n  b'\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M3",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - \"a\n  b\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M4",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"a\n# not comment\nb\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M5",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a\n  # comment?\n  b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:M6",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a # c\n  b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:M7",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  a\n  b\nj: 1\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M8",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: a\nb\nj: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:M9",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"a\"\n  \"b\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:M10",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 'a' 'b'\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:M11",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"a\\\nb\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M12",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 'a\n...\nb'\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:M13",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"\n\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:M14",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: |\n  a\n...\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X1",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: Foo - Bar\nsubtitle: - Bar\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X2",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: \"Unclosed\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X3",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: 'Unclosed\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X4",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: [a, b\nk: v\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X5",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntags: a, b]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X6",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: v\nk2 v2\nk3: v3\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X7",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\", \"b\" \"c\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X8",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\" \"b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X9",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: ['a', 'b' 'c']\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X10",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - \"a\" b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X11",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - \"a\"\n  -\"b\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X12",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - \"a\"\n  - \n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X13",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a (x)\", , \"b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X14",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\": b, c]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X15",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: \"a\" - b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X16",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: a\"b\"c\ncount: 5\"\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X17",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [a \"b\" c, d]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X18",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\"b, c]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X19",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\",\"b\",\"c\"]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X20",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\",b,'c']\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X21",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: 1, b}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X22",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {a: 1 b: 2}\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X23",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [a: 1, b: 2]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X24",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {[a]: 1}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X25",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"it's\", 'say \"x\"']\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X26",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nupdated: 2026-12-02\nupdated : 2026-12-03\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X27",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nTags: a\ntags: b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X28",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  a: 1\nk:\n  b: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X29",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 1\n# k: 2\nj:\n  k: 3\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X30",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\na: {k: 1}\nb: {k: 2}\nc: [{k: 1}, {k: 2}]\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X31",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\n- a: 1\n  a: 2\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X32",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: !!str [a]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X33",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\", b c (2026-11-14)\", \"d\"]\nx: 1\n---\nbody\n",
+   "expect": "flag",
+   "why": "a flow-list item ending in an odd double quote is read as a dropped opening quote (by design; quote the item)"
+  },
+  {
+   "id": "r3:X34",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [a\", \"b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "a flow-list item ending in an odd double quote is read as a dropped opening quote (by design; quote the item)"
+  },
+  {
+   "id": "r3:X35",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a, \"b\"]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X36",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources: [\"a\", \"b]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X37",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: 'a': b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X38",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\ntitle: \"a\": b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X39",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: v\n- a\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X40",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n  - a\n  b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X41",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk:\n- a\nj:\n- b\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X42",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 1\n\n# trailing comment\n   \n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X43",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: '\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X44",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"\\\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X45",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: 'a'b\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X46",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - a: b: c\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X47",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - a: b\n  - c: d: e\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X48",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - [[A]]: note\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X49",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - {{x}}\n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
+  },
+  {
+   "id": "r3:X50",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: {{x}}: y\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X51",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nsources:\n  - [[A]] and [[B]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X52",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nrelated: [[A]], [[B]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X53",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nrelated: [[A]] [[B]]\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X54",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nrelated: \"[[A]]\", \"[[B]]\"\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X55",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: [[A]]x\n---\nbody\n",
+   "expect": "flag",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) rejects it"
+  },
+  {
+   "id": "r3:X56",
+   "source": "fable-2026-12-02 run 3",
+   "page": "---\nk: \"a\" # c\nj: \"b\"   \n---\nbody\n",
+   "expect": "pass",
+   "why": "js-yaml 4.2 (YAML 1.2, the family Obsidian uses) accepts it"
   }
  ]
 }

@@ -41,8 +41,10 @@ HOOKS_DIR="${VAULT_HOOKS_DIR:-$HOME/.config/vault-hooks}"
 CHECK_TIMEOUT="${VAULT_SYNC_CHECK_TIMEOUT:-60}"
 NET_TIMEOUT="${VAULT_SYNC_NET_TIMEOUT:-300}"
 # A zero, negative or non-numeric timeout would disable the alarm: fall back to the defaults.
-case "$CHECK_TIMEOUT" in ''|*[!0-9]*|0) CHECK_TIMEOUT=60 ;; esac
-case "$NET_TIMEOUT" in ''|*[!0-9]*|0) NET_TIMEOUT=300 ;; esac
+# Only a plain positive integer of at most 6 digits; anything else (0, 00, -1, 1e3, huge) disables or
+# overflows the alarm, so it falls back to the default.
+echo "$CHECK_TIMEOUT" | grep -Eq '^[1-9][0-9]{0,5}$' || CHECK_TIMEOUT=60
+echo "$NET_TIMEOUT" | grep -Eq '^[1-9][0-9]{0,5}$' || NET_TIMEOUT=300
 VAULT=""
 FAIL_FILE="$STATE_DIR/.vault-sync-failures"
 LAST_OK="$STATE_DIR/.vault-sync-last-ok"
@@ -55,7 +57,9 @@ QUIET="${VAULT_SYNC_QUIET:-0}"                       # 1 = no macOS notification
 OSASCRIPT="${VAULT_SYNC_OSASCRIPT:-osascript}"       # test seam: PATH is reset below
 
 stamp() { date '+%Y-%m-%d %H:%M:%S'; }
-log()   { echo "[vault-sync $(stamp)] $*"; }
+# Through an external command: when stdout is a closed pipe, a failed builtin echo leaves its text in
+# bash's buffer, which then leaks into the next $(...) or redirect (a pin compare, a state file).
+log()   { /bin/echo "[vault-sync $(stamp)] $*" 2>/dev/null; return 0; }
 
 notify() {  # best-effort; harmless if no GUI session. Text is passed as data (argv), never as code.
   [ "$QUIET" = "1" ] && return 0
@@ -144,7 +148,8 @@ ok() {
 # dir missing or unwritable) is a failure, surfaced by notification since no counter can be written.
 # The owner is identified by pid AND start time, so a reused pid (any later process, even one with
 # "vault-sync" in its arguments) never makes a dead owner's lock look live.
-started() { ps -o lstart= -p "$1" 2>/dev/null | sed 's/^ *//; s/ *$//'; }  # ps pads; read trims
+# ps pads (read trims) and formats by TZ and locale: pin all three so two runs agree.
+started() { TZ=UTC LC_ALL=C ps -o lstart= -p "$1" 2>/dev/null | sed 's/^ *//; s/ *$//'; }
 take_lock() { mkdir "$LOCK_DIR" 2>/dev/null && printf '%s %s\n' "$$" "$(started $$)" > "$LOCK_DIR/pid"; }
 if ! take_lock; then
   if [ -d "$LOCK_DIR" ]; then
@@ -212,6 +217,12 @@ rm -f "$LAST_ERR"
 # ---- auto-commit a dirty working tree -----------------------------------------------------
 did=()
 if [ -n "$(git status --porcelain)" ]; then
+  # Never auto-commit past a disarmed gate: the pre-commit hook must be the pinned one, armed here.
+  hook_pin=$(sed -n 's/^hook_sha256=//p' "$HOOKS_DIR/PINNED" 2>/dev/null)
+  if [ "$(git config --get core.hooksPath)" != "$HOOKS_DIR" ] || [ ! -x "$HOOKS_DIR/pre-commit" ] \
+     || [ -z "$hook_pin" ] || [ "$hook_pin" != "$(sha256 "$HOOKS_DIR/pre-commit")" ]; then
+    fail "the vault pre-commit hook is not armed or not the pinned one; refusing to auto-commit (re-run install-vault-hooks.sh)"
+  fi
   if [ "$AUTOCOMMIT" = "1" ]; then
     git add -A \
       && git commit --quiet -m "vault-sync: laptop auto-commit $(date '+%Y-%m-%d %H:%M')" \

@@ -334,7 +334,7 @@ def test_installer_refuses_its_own_uncommitted_edit(tmp_path: Path, installed) -
     env = {**os.environ, "VAULT_HOOKS_DIR": str(tmp_path / "hooks2"), "VAULT_HOOKS_PYTHON": sys.executable}
     result = subprocess.run(["bash", str(installer), str(vault)], capture_output=True, text=True, env=env)
     assert result.returncode != 0
-    assert "install-vault-hooks.sh has uncommitted changes" in result.stderr
+    assert "differs from the committed scripts/install-vault-hooks.sh" in result.stderr
 
 
 def test_installer_refuses_a_non_git_checkout(tmp_path: Path, installed) -> None:
@@ -413,3 +413,36 @@ def test_a_commit_beyond_arg_max_is_checked(installed) -> None:
     result = _git(vault, "commit", "-q", "-m", "many", check=False)
     assert result.returncode != 0 and _head(vault) == before
     assert "many/zz-bad.md: sources:" in result.stdout + result.stderr
+
+
+def test_installer_refuses_an_assume_unchanged_edit_of_itself(tmp_path: Path, installed) -> None:
+    fw = tmp_path / "framework"
+    vault, _ = installed
+    installer = fw / "scripts" / "install-vault-hooks.sh"
+    _git(fw, "update-index", "--assume-unchanged", "scripts/install-vault-hooks.sh")
+    installer.write_text(installer.read_text().replace("set -u\nDIR=", "set -u\nexit 0\nDIR=", 1))
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(tmp_path / "hooks"), "VAULT_HOOKS_PYTHON": sys.executable}
+    result = subprocess.run(["bash", str(installer), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode != 0
+    assert "differs from the committed" in result.stderr
+
+
+def _case_insensitive(path: Path) -> bool:
+    probe = path / "CaseProbe"
+    probe.write_text("x")
+    try:
+        return (path / "caseprobe").exists()
+    finally:
+        probe.unlink()
+
+
+def test_installer_refuses_a_case_variant_path_inside_the_vault(tmp_path: Path, installed) -> None:
+    fw = tmp_path / "framework"
+    vault, _ = installed
+    if not _case_insensitive(tmp_path):
+        pytest.skip("case-sensitive file system")
+    variant = Path(str(vault).replace("/vault", "/VAULT")) / ".hooks2"
+    env = {**os.environ, "VAULT_HOOKS_DIR": str(variant), "VAULT_HOOKS_PYTHON": sys.executable}
+    result = subprocess.run(["bash", str(fw / "scripts" / "install-vault-hooks.sh"), str(vault)], capture_output=True, text=True, env=env)
+    assert result.returncode != 0
+    assert "inside the vault" in result.stderr

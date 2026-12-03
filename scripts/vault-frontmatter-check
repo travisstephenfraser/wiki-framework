@@ -91,7 +91,10 @@ else
               fmcheck_sha256:scripts/vault-frontmatter-check hubcheck_sha256:scripts/vault-hub-check \
               login_sha256:scripts/frontmatter-login.zsh installer_sha256:scripts/install-vault-hooks.sh; do
     key=${pair%%:*}; path=${pair#*:}
-    git -C "$OBSIDIAN_WIKI_REPO" show "HEAD:$path" > "$TMP/fw" 2>/dev/null || continue
+    if ! git -C "$OBSIDIAN_WIKI_REPO" --no-replace-objects show "HEAD:$path" > "$TMP/fw" 2>/dev/null; then
+      stale="$stale ${path##*/}(missing-at-HEAD)"
+      continue
+    fi
     shown=$((shown + 1))
     [ "$(pinned "$key")" = "$(sha256 "$TMP/fw")" ] || stale="$stale ${path##*/}"
   done
